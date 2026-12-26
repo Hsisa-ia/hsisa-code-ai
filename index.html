@@ -81,6 +81,11 @@ iframe{flex:1;min-height:0;background:#fff}
     <button id="down">⬇️ تنزيل</button>
     <button id="push">🚀 GitHub</button>
   </div>
+  <div class="row">
+    <input id="appName" placeholder="سمية التطبيق">
+    <label class="btn">🖼️ التصويرة<input id="icon" type="file" accept="image/*" hidden></label>
+    <img id="iconView" alt="" width="44" height="44" hidden>
+  </div>
   <button id="apk">📦 صاوب APK</button>
   <div id="build" class="help"></div>
   <a id="get" hidden>⬇️ نزّل APK</a>
@@ -231,6 +236,12 @@ jobs:
               }
           }
           END
+
+          if [ -f icon.png ]; then
+            mkdir -p android/app/src/main/res/drawable
+            cp icon.png android/app/src/main/res/drawable/ic.png
+            sed -i 's|<application |<application android:icon="@drawable/ic" |' android/app/src/main/AndroidManifest.xml
+          fi
       - name: Build
         run: |
           set -o pipefail
@@ -333,6 +344,8 @@ function load(){
   $('pname').textContent='📁 '+p.name;
   $('flist').replaceChildren(...Object.keys(p.files).map(n=>{const b=document.createElement('button');b.textContent='📄 '+n.split('/').pop();b.className=n===p.file?'on':'';b.onclick=()=>{p.file=n;save();load()};return b}));
   $('where').hidden=true;tries=0;
+  $('appName').value=p.appName||p.name;
+  $('iconView').hidden=!p.icon;if(p.icon)$('iconView').src='data:image/png;base64,'+p.icon;
   $('files').replaceChildren(...Object.keys(p.files).map(n=>new Option('📄 '+n,n,false,n===p.file)));
   $('code').value=p.files[p.file];
   $('repo').value=p.repo;
@@ -357,13 +370,13 @@ async function gh(path,opt){
 }
 async function upload(repo,files){
   let commit='';
-  for(const [n,text] of files){
+  for(const [n,text,b64] of files){
     say('⏳ كنرفعو '+n);
     const path=repo+'/contents/'+n.split('/').map(encodeURIComponent).join('/');
     let sha;
     try{sha=(await gh(path)).sha}catch(e){if(e.status!==404)throw e}
-    let bin='';for(const x of new TextEncoder().encode(text))bin+=String.fromCharCode(x);
-    commit=(await gh(path,{method:'PUT',body:JSON.stringify({message:'update '+n,content:btoa(bin),sha})})).commit.sha;
+    let bin='';if(!b64)for(const x of new TextEncoder().encode(text))bin+=String.fromCharCode(x);
+    commit=(await gh(path,{method:'PUT',body:JSON.stringify({message:'update '+n,content:b64||btoa(bin),sha})})).commit.sha;
   }
   return commit;
 }
@@ -372,6 +385,20 @@ function ready(){
   go('sSettings');say('كتب username/repo والـ token، ورجع لصفحة الكود');return false;
 }
 const WF='.github/workflows/apk.yml';
+$('appName').oninput=()=>{cur().appName=$('appName').value;save()};
+$('icon').onchange=()=>{
+  const f=$('icon').files[0],p=cur();if(!f)return;
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');c.width=c.height=192;
+    const m=Math.min(img.width,img.height);
+    c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,192,192);
+    p.icon=c.toDataURL('image/png').split(',')[1];save();URL.revokeObjectURL(img.src);
+    if(cur()===p)load();
+  };
+  img.onerror=()=>say('❌ هاد التصويرة ما تحلاتش');
+  img.src=URL.createObjectURL(f);$('icon').value='';
+};
 $('push').onclick=async()=>{
   const p=cur();
   if(!ready()||!confirm('نرفعو الملفات لـ '+p.repo+'؟ الملفات اللي عندهم نفس السمية غادي يتبدلو.'))return;
@@ -388,10 +415,10 @@ $('apk').onclick=async()=>{
   const status=t=>$('build').textContent=t;
   try{
     let id=0;for(const c of p.repo)id=(id*31+c.charCodeAt(0))>>>0;
-    const safe=p.name.replace(/[^\p{L}\p{N} ]/gu,'').trim()||'App';
+    const safe=(p.appName||p.name).replace(/[^\p{L}\p{N} ]/gu,'').trim()||'App';
     p.files[WF]=$('wf').textContent.replace(/^\n/,'').replace('__NAME__',safe).replace('__ID__',id.toString(36));save();load();
     const rest=Object.entries(p.files).filter(([n])=>n!==WF&&n!=='app.html');
-    const commit=await upload(p.repo,[...rest,[WF,p.files[WF]],['app.html',bundle()+'\n<!-- '+Date.now()+' -->']]);
+    const commit=await upload(p.repo,[...rest,...(p.icon?[['icon.png','',p.icon]]:[]),[WF,p.files[WF]],['app.html',bundle()+'\n<!-- '+Date.now()+' -->']]);
     say('✅ تطلع المشروع');
     for(let i=0;i<90;i++){
       status('⏳ APK كيتصاوب... خلي التطبيق محلول ('+i*10+' ثانية)');
@@ -400,7 +427,7 @@ $('apk').onclick=async()=>{
       if(!run||run.status!=='completed')continue;
       const rel=await gh(p.repo+'/releases/tags/apk-'+run.run_number);
       if(run.conclusion==='success'&&rel.assets[0]){
-        $('get').href=rel.assets[0].browser_download_url;$('get').hidden=false;status('✅ APK واجد ('+p.name+')');
+        $('get').href=rel.assets[0].browser_download_url;$('get').hidden=false;status('✅ APK واجد ('+(p.appName||p.name)+')');
       }else status('❌ البناء فشل:\n'+(rel.body||'').slice(-1500));
       return;
     }
