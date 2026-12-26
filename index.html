@@ -11,6 +11,7 @@ header{padding:14px;background:linear-gradient(90deg,#1a1a3e,#2d1b4e);display:fl
 h1{font-size:19px;margin:0}
 button{background:#ff7a00;color:#fff;border:0;padding:11px 14px;border-radius:10px;font-size:15px;font-weight:bold}
 #pc{background:#334155}
+#copy{background:#0ea5a4}
 .box{padding:12px;background:#14142b}
 .box p{margin:0 0 8px;color:#ccc}
 .row{display:flex;gap:8px;margin-bottom:8px}
@@ -25,6 +26,7 @@ iframe{width:100%;height:80vh;border:0;background:#fff;display:none}
 <header>
 <h1>🤖 HSISA CODE AI</h1>
 <button id="pc" onclick="pcMode()">🖥️ وضع الكمبيوتر</button>
+<button id="copy" onclick="copyCode()">📋 نسخ</button>
 <button id="run" onclick="run()">▶️ تشغيل</button>
 </header>
 <div class="box">
@@ -34,7 +36,7 @@ iframe{width:100%;height:80vh;border:0;background:#fff;display:none}
 </div>
 <p>قول للذكاء الاصطناعي شنو يصايب ليك:</p>
 <div class="row">
-<input id="prompt" placeholder="مثلا: صايب ليا لعبة صب واي">
+<input id="prompt" placeholder="مثلا: كود Python لبوت Discord">
 <button onclick="askAI()">✨ صايب</button>
 </div>
 </div>
@@ -48,6 +50,10 @@ keyInput.value=localStorage.getItem('geminiKey')||'';
 function saveKey(){
   localStorage.setItem('geminiKey',keyInput.value.trim());
   document.getElementById('msg').textContent='✅ تحفظ المفتاح';
+}
+function copyCode(){
+  navigator.clipboard.writeText(document.getElementById('code').value);
+  document.getElementById('msg').textContent='📋 تنسخ الكود';
 }
 function pcMode(){
   const on=document.body.classList.toggle('desktop');
@@ -77,7 +83,7 @@ async function askAI(){
   if(!p){msg.textContent='كتب شنو بغيتي يصايب ليك أولا';return;}
   msg.textContent='⏳ Gemini كيكتب الكود... صبر شوية';
   try{
-    const order='Create a complete single HTML file for this request: '+p+'. Return ONLY HTML code, no explanation, no markdown. Use plain HTML CSS JavaScript in one file, no external libraries. It must be complete, start automatically, work on mobile with touch buttons, and text in Arabic. Make it beautiful and fun.';
+    const order='You are a coding assistant. Request: '+p+'. If the request is a website, web app or browser game, return a complete single HTML file with plain CSS and JavaScript, no external libraries, starts automatically, works on mobile with touch buttons, text in Arabic, beautiful. If the request is code in another language like Python or JavaScript or a Discord bot, return ONLY that code in that language, complete and correct, with short Arabic comments. In all cases return ONLY code, no explanation, no markdown fences.';
     const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+key,{
       method:'POST',
       headers:{'Content-Type':'application/json'},
@@ -86,11 +92,17 @@ async function askAI(){
     const data=await res.json();
     if(data.error){msg.textContent='❌ '+data.error.message;return;}
     let text=data.candidates[0].content.parts.map(x=>x.text).join('');
-    text=text.replace(/```html/g,'').replace(/```/g,'').trim();
+    text=text.replace(/```[a-z]*/g,'').replace(/```/g,'').trim();
     document.getElementById('code').value=text;
-    msg.textContent='✅ صافي! هاهي النتيجة';
-    if(!running) run();
-    else document.getElementById('preview').srcdoc=text;
+    const isHTML=text.toLowerCase().includes('<html')||text.toLowerCase().startsWith('<!doctype');
+    if(isHTML){
+      msg.textContent='✅ صافي! هاهي النتيجة';
+      if(!running) run();
+      else document.getElementById('preview').srcdoc=text;
+    }else{
+      msg.textContent='✅ صافي! الكود واجد، برك على نسخ إلا بغيتي تنسخو';
+      if(running) run();
+    }
   }catch(e){
     msg.textContent='❌ وقع مشكل، عاود جرب';
   }
