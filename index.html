@@ -2,146 +2,84 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HSISA CODE AI</title>
 <style>
-    * { margin:0; padding:0; box-sizing:border-box; font-family: system-ui, sans-serif; }
-  body { background:#0d1117; color:#e6edf3; height:100dvh; display:flex; flex-direction:column; }
-  header { display:flex; align-items:center; gap:10px; padding:10px 14px; background:#161b22; border-bottom:1px solid #30363d; flex-wrap:wrap; }
-  .logo { font-size:20px; font-weight:800; }
-  .logo span { color:#f4511e; }
-  .slogan { font-size:11px; color:#8b949e; }
-  header .spacer { flex:1; }
-  button { background:#21262d; color:#e6edf3; border:1px solid #30363d; padding:8px 14px; border-radius:8px; font-size:14px; cursor:pointer; }
-  button:active { transform:scale(.97); }
-  .run { background:#f4511e; border-color:#f4511e; color:#fff; font-weight:700; }
-  input, select { background:#0d1117; color:#e6edf3; border:1px solid #30363d; padding:8px; border-radius:8px; font-size:14px; }
-  .tabs { display:flex; gap:6px; padding:8px 14px 0; }
-  .tab { border-bottom:none; border-radius:8px 8px 0 0; opacity:.6; }
-  .tab.active { background:#1c2128; opacity:1; font-weight:700; }
-  .tab[data-t="html"] { color:#ff7b72; } .tab[data-t="css"] { color:#79c0ff; } .tab[data-t="js"] { color:#e3b341; }
-  main { flex:1; display:flex; min-height:0; }
-  .editor { flex:1; display:flex; min-width:0; }
-  textarea { flex:1; background:#1c2128; color:#e6edf3; border:none; outline:none; padding:14px; font-family:monospace; font-size:14px; line-height:1.6; resize:none; direction:ltr; text-align:left; tab-size:2; }
-  .preview { flex:1; display:none; flex-direction:column; min-width:0; }
-  .preview iframe { flex:1; border:none; background:#fff; width:100%; }
-  body.show-preview .editor, body.show-preview .tabs { display:none; }
-  body.show-preview .preview { display:flex; }
-  @media (min-width:900px) {
-    body.show-preview .editor { display:flex; }
-    body.show-preview .tabs { display:flex; }
-    .preview { border-inline-start:1px solid #30363d; }
-  }
-  #toast { position:fixed; bottom:20px; inset-inline:0; margin:auto; width:fit-content; background:#238636; color:#fff; padding:10px 20px; border-radius:20px; display:none; z-index:9; }
+body{margin:0;font-family:sans-serif;background:#0f0f1a;color:#fff}
+body.desktop{zoom:0.5}
+header{padding:14px;background:#1a1a2e;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:19px;margin:0}
+button{background:#ff7a00;color:#fff;border:0;padding:11px 14px;border-radius:10px;font-size:15px}
+#pc{background:#334155}
+.ai{padding:12px;background:#16213e}
+.ai p{margin:0 0 8px;color:#ccc}
+.row{display:flex;gap:8px}
+input{flex:1;padding:12px;border-radius:10px;border:1px solid #444;background:#0f0f1a;color:#fff;font-size:16px;min-width:0}
+textarea{width:100%;height:46vh;box-sizing:border-box;background:#111;color:#7CFC98;border:0;padding:14px;font-size:15px;direction:ltr;text-align:left}
+iframe{width:100%;height:82vh;border:0;background:#fff;display:none}
+#msg{padding:8px 12px;color:#ffd166;min-height:20px}
 </style>
 </head>
 <body>
-
 <header>
-  <div>
-    <div class="logo">🚀 HSISA <span>CODE AI</span></div>
-    <div class="slogan">Your AI. Your Code. Your Creation.</div>
-  </div>
-  <div class="spacer"></div>
-  <input id="pname" value="مشروعي الأول" size="12">
-  <select id="plist" onchange="loadProject(this.value)"></select>
-  <button onclick="newProject()">➕ جديد</button>
-  <button onclick="saveProject()">💾 حفظ</button>
-  <button onclick="exportCode()">⬇️ تصدير</button>
-  <button class="run" onclick="togglePreview()" id="runBtn">▶️ تشغيل</button>
+<h1>🤖 HSISA CODE AI</h1>
+<button id="pc" onclick="pcMode()">🖥️ وضع الكمبيوتر</button>
+<button id="run" onclick="run()">▶️ تشغيل</button>
 </header>
 
-<div class="tabs">
-  <button class="tab active" data-t="html" onclick="showTab('html')">HTML</button>
-  <button class="tab" data-t="css" onclick="showTab('css')">CSS</button>
-  <button class="tab" data-t="js" onclick="showTab('js')">JavaScript</button>
+<div class="ai">
+<p>قول للذكاء الاصطناعي شنو يصايب ليك:</p>
+<div class="row">
+<input id="prompt" placeholder="مثلا: صايب ليا لعبة الثعبان">
+<button onclick="askAI()">✨ صايب</button>
+</div>
 </div>
 
-<main>
-  <div class="editor">
-    <textarea id="code-html" spellcheck="false"></textarea>
-    <textarea id="code-css" spellcheck="false" style="display:none"></textarea>
-    <textarea id="code-js" spellcheck="false" style="display:none"></textarea>
-  </div>
-  <div class="preview"><iframe id="frame"></iframe></div>
-</main>
-
-<div id="toast"></div>
+<div id="msg"></div>
+<textarea id="code"><h1>مرحبا بيك في موقعي 👋</h1>
+<p>هادا أول موقع صايبتو</p>
+<button onclick="alert('برافو عليك! 🎉')">برك هنا</button></textarea>
+<iframe id="preview"></iframe>
 
 <script>
-const $ = id => document.getElementById(id);
-const editors = { html:$('code-html'), css:$('code-css'), js:$('code-js') };
-
-const starter = {
-  html: '<h1>مرحبا بيك في HSISA CODE AI 🚀</h1>\n<p>بدل هاد الكلام وبرك على تشغيل</p>\n<button onclick="hello()">برك هنا</button>',
-  css: 'body { font-family: sans-serif; text-align: center; padding: 40px; background: #fff3e0; }\nh1 { color: #f4511e; }\nbutton { background: #f4511e; color: white; border: none; padding: 12px 24px; border-radius: 20px; font-size: 16px; }',
-  js: 'function hello() {\n  alert("برافو! أول مشروع ديالك خدام 🎉");\n}'
-};
-
-function setCode(c) { for (const k in editors) editors[k].value = c[k] || ''; }
-function getCode() { const c = {}; for (const k in editors) c[k] = editors[k].value; return c; }
-
-function showTab(t) {
-  for (const k in editors) editors[k].style.display = k === t ? '' : 'none';
-  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+let running=false;
+function pcMode(){
+  const on=document.body.classList.toggle('desktop');
+  document.getElementById('pc').textContent=on?'📱 وضع التيليفون':'🖥️ وضع الكمبيوتر';
 }
-
-function buildPage() {
-  const c = getCode();
-  return '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
-    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<style>' + c.css + '<\/style></head><body>' + c.html +
-    '<script>' + c.js + '<\/script></body></html>';
+function run(){
+  const code=document.getElementById('code');
+  const frame=document.getElementById('preview');
+  const btn=document.getElementById('run');
+  running=!running;
+  if(running){
+    frame.srcdoc=code.value;
+    frame.style.display='block';
+    code.style.display='none';
+    btn.textContent='✏️ رجوع للمحرر';
+  }else{
+    frame.style.display='none';
+    code.style.display='block';
+    btn.textContent='▶️ تشغيل';
+  }
 }
-
-function togglePreview() {
-  const on = document.body.classList.toggle('show-preview');
-  $('runBtn').textContent = on ? '✏️ رجوع للمحرر' : '▶️ تشغيل';
-  if (on) $('frame').srcdoc = buildPage();
+async function askAI(){
+  const p=document.getElementById('prompt').value.trim();
+  const msg=document.getElementById('msg');
+  if(!p){msg.textContent='كتب شنو بغيتي يصايب ليك أولا';return;}
+  msg.textContent='⏳ الذكاء الاصطناعي كيكتب الكود... صبر شوية';
+  try{
+    const order='Create a complete single HTML file for this request: '+p+'. Return ONLY HTML code, no explanation, no markdown. Make it beautiful, colorful, mobile friendly, and in Arabic.';
+    const res=await fetch('https://text.pollinations.ai/'+encodeURIComponent(order));
+    let text=await res.text();
+    text=text.replace(/```html/g,'').replace(/```/g,'').trim();
+    document.getElementById('code').value=text;
+    msg.textContent='✅ صافي! برك على تشغيل باش تشوف النتيجة';
+    if(running) run();
+  }catch(e){
+    msg.textContent='❌ وقع مشكل، عاود جرب مرة أخرى';
+  }
 }
-
-function projects() { return JSON.parse(localStorage.getItem('hsisa-projects') || '{}'); }
-
-function refreshList() {
-  const names = Object.keys(projects());
-  $('plist').innerHTML = '<option value="">📁 مشاريعي</option>' +
-    names.map(n => '<option>' + n + '</option>').join('');
-}
-
-function saveProject() {
-  const name = $('pname').value.trim() || 'بلا سمية';
-  const all = projects(); all[name] = getCode();
-  localStorage.setItem('hsisa-projects', JSON.stringify(all));
-  refreshList(); toast('تحفظ المشروع: ' + name + ' ✅');
-}
-
-function loadProject(name) {
-  if (!name) return;
-  const p = projects()[name];
-  if (p) { setCode(p); $('pname').value = name; toast('تفتح: ' + name); }
-  $('plist').value = '';
-}
-
-function newProject() {
-  setCode(starter); $('pname').value = 'مشروع جديد';
-  document.body.classList.remove('show-preview');
-  $('runBtn').textContent = '▶️ تشغيل';
-}
-
-function exportCode() {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([buildPage()], {type:'text/html'}));
-  a.download = ($('pname').value.trim() || 'hsisa-project') + '.html';
-  a.click();
-}
-
-function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
-  setTimeout(() => t.style.display = 'none', 2000);
-}
-
-setCode(starter);
-refreshList();
 </script>
 </body>
 </html>
