@@ -5,18 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HSISA CODE AI</title>
 <style>
-body{margin:0;font-family:sans-serif;background:#0f0f1a;color:#fff}
+body{margin:0;font-family:sans-serif;background:#0b0b18;color:#fff}
 body.desktop{zoom:0.5}
-header{padding:14px;background:#1a1a2e;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header{padding:14px;background:linear-gradient(90deg,#1a1a3e,#2d1b4e);display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{font-size:19px;margin:0}
-button{background:#ff7a00;color:#fff;border:0;padding:11px 14px;border-radius:10px;font-size:15px}
+button{background:#ff7a00;color:#fff;border:0;padding:11px 14px;border-radius:10px;font-size:15px;font-weight:bold}
 #pc{background:#334155}
-.ai{padding:12px;background:#16213e}
-.ai p{margin:0 0 8px;color:#ccc}
-.row{display:flex;gap:8px}
-input{flex:1;padding:12px;border-radius:10px;border:1px solid #444;background:#0f0f1a;color:#fff;font-size:16px;min-width:0}
-textarea{width:100%;height:46vh;box-sizing:border-box;background:#111;color:#7CFC98;border:0;padding:14px;font-size:15px;direction:ltr;text-align:left}
-iframe{width:100%;height:82vh;border:0;background:#fff;display:none}
+.box{padding:12px;background:#14142b}
+.box p{margin:0 0 8px;color:#ccc}
+.row{display:flex;gap:8px;margin-bottom:8px}
+input{flex:1;padding:12px;border-radius:10px;border:1px solid #444;background:#0b0b18;color:#fff;font-size:16px;min-width:0}
+#key{font-size:13px;direction:ltr}
+textarea{width:100%;height:42vh;box-sizing:border-box;background:#0d1117;color:#7CFC98;border:0;padding:14px;font-size:14px;direction:ltr;text-align:left}
+iframe{width:100%;height:80vh;border:0;background:#fff;display:none}
 #msg{padding:8px 12px;color:#ffd166;min-height:20px}
 </style>
 </head>
@@ -26,23 +27,28 @@ iframe{width:100%;height:82vh;border:0;background:#fff;display:none}
 <button id="pc" onclick="pcMode()">🖥️ وضع الكمبيوتر</button>
 <button id="run" onclick="run()">▶️ تشغيل</button>
 </header>
-
-<div class="ai">
+<div class="box">
+<div class="row">
+<input id="key" type="password" placeholder="لصق مفتاح Gemini هنا">
+<button onclick="saveKey()">💾 حفظ</button>
+</div>
 <p>قول للذكاء الاصطناعي شنو يصايب ليك:</p>
 <div class="row">
-<input id="prompt" placeholder="مثلا: صايب ليا لعبة الثعبان">
+<input id="prompt" placeholder="مثلا: صايب ليا لعبة صب واي">
 <button onclick="askAI()">✨ صايب</button>
 </div>
 </div>
-
 <div id="msg"></div>
-<textarea id="code"><h1>مرحبا بيك في موقعي 👋</h1>
-<p>هادا أول موقع صايبتو</p>
-<button onclick="alert('برافو عليك! 🎉')">برك هنا</button></textarea>
+<textarea id="code"><h1>مرحبا بيك 👋</h1></textarea>
 <iframe id="preview"></iframe>
-
 <script>
 let running=false;
+const keyInput=document.getElementById('key');
+keyInput.value=localStorage.getItem('geminiKey')||'';
+function saveKey(){
+  localStorage.setItem('geminiKey',keyInput.value.trim());
+  document.getElementById('msg').textContent='✅ تحفظ المفتاح';
+}
 function pcMode(){
   const on=document.body.classList.toggle('desktop');
   document.getElementById('pc').textContent=on?'📱 وضع التيليفون':'🖥️ وضع الكمبيوتر';
@@ -65,19 +71,28 @@ function run(){
 }
 async function askAI(){
   const p=document.getElementById('prompt').value.trim();
+  const key=keyInput.value.trim();
   const msg=document.getElementById('msg');
+  if(!key){msg.textContent='لصق مفتاح Gemini أولا وبرك على حفظ';return;}
   if(!p){msg.textContent='كتب شنو بغيتي يصايب ليك أولا';return;}
-  msg.textContent='⏳ الذكاء الاصطناعي كيكتب الكود... صبر شوية';
+  msg.textContent='⏳ Gemini كيكتب الكود... صبر شوية';
   try{
-    const order='Create a complete single HTML file for this request: '+p+'. Return ONLY HTML code, no explanation, no markdown. Make it beautiful, colorful, mobile friendly, and in Arabic.';
-    const res=await fetch('https://text.pollinations.ai/'+encodeURIComponent(order));
-    let text=await res.text();
+    const order='Create a complete single HTML file for this request: '+p+'. Return ONLY HTML code, no explanation, no markdown. Use plain HTML CSS JavaScript in one file, no external libraries. It must be complete, start automatically, work on mobile with touch buttons, and text in Arabic. Make it beautiful and fun.';
+    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+key,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:order}]}],generationConfig:{maxOutputTokens:16384}})
+    });
+    const data=await res.json();
+    if(data.error){msg.textContent='❌ '+data.error.message;return;}
+    let text=data.candidates[0].content.parts.map(x=>x.text).join('');
     text=text.replace(/```html/g,'').replace(/```/g,'').trim();
     document.getElementById('code').value=text;
-    msg.textContent='✅ صافي! برك على تشغيل باش تشوف النتيجة';
-    if(running) run();
+    msg.textContent='✅ صافي! هاهي النتيجة';
+    if(!running) run();
+    else document.getElementById('preview').srcdoc=text;
   }catch(e){
-    msg.textContent='❌ وقع مشكل، عاود جرب مرة أخرى';
+    msg.textContent='❌ وقع مشكل، عاود جرب';
   }
 }
 </script>
