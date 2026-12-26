@@ -1,0 +1,145 @@
+name: Build APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: apk
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Create Android project
+        run: |
+          mkdir -p android/app/src/main/java/com/hsisa/codeai android/app/src/main/assets
+          if [ -f app.html ]; then cp app.html android/app/src/main/assets/index.html; else cp index.html android/app/src/main/assets/; fi
+
+          cat > android/settings.gradle <<'END'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          END
+
+          cat > android/app/build.gradle <<'END'
+          plugins { id 'com.android.application' version '8.7.3' }
+          android {
+              namespace 'com.hsisa.codeai'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.hsisa.codeai'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          END
+
+          cat > android/app/src/main/AndroidManifest.xml <<'END'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <application android:label="Hsisa Code AI" android:theme="@android:style/Theme.Material.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true"
+                      android:windowSoftInputMode="adjustResize"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          END
+
+          cat > android/app/src/main/java/com/hsisa/codeai/MainActivity.java <<'END'
+          package com.hsisa.codeai;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.webkit.ValueCallback;
+          import android.os.Bundle;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import java.io.InputStream;
+          import java.util.Scanner;
+
+          public class MainActivity extends Activity {
+              private ValueCallback<Uri[]> pick;
+
+              @Override
+              protected void onActivityResult(int request, int result, Intent data) {
+                  if (pick == null) return;
+                  pick.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+                  pick = null;
+              }
+
+              @Override
+              protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  WebView web = new WebView(this);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setUseWideViewPort(true);
+                  s.setLoadWithOverviewMode(true);
+                  s.setSupportZoom(true);
+                  s.setBuiltInZoomControls(true);
+                  s.setDisplayZoomControls(false);
+                  web.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                          if (pick != null) pick.onReceiveValue(null);
+                          pick = cb;
+                          startActivityForResult(params.createIntent(), 1);
+                          return true;
+                      }
+                  });
+                  web.setDownloadListener((url, agent, disposition, mime, size) -> {
+                      if (url.startsWith("https:")) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                  });
+                  setContentView(web);
+                  try (InputStream in = getAssets().open("index.html")) {
+                      String html = new Scanner(in, "UTF-8").useDelimiter("\\A").next();
+                      web.loadDataWithBaseURL("https://hsisa.app/", html, "text/html", "UTF-8", null);
+                  } catch (Exception e) {
+                      throw new RuntimeException(e);
+                  }
+              }
+          }
+          END
+
+          if [ -f icon.png ]; then
+            mkdir -p android/app/src/main/res/drawable
+            cp icon.png android/app/src/main/res/drawable/ic.png
+            sed -i 's|<application |<application android:icon="@drawable/ic" |' android/app/src/main/AndroidManifest.xml
+          fi
+      - name: Build
+        run: |
+          set -o pipefail
+          gradle -p android assembleDebug 2>&1 | tee build.log
+      - name: Publish
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: apk-${{ github.run_number }}
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          if [ -f "$APK" ]; then
+            gh release create "$TAG" "$APK" --title "$TAG" --notes OK --target "$GITHUB_SHA"
+          else
+            tail -c 5000 build.log > err.txt || echo 'build did not start' > err.txt
+            gh release create "$TAG" --title "$TAG" --notes-file err.txt --prerelease --target "$GITHUB_SHA"
+          fi
