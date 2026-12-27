@@ -37,7 +37,7 @@ jobs:
               namespace 'com.hsisa.codeai'
               compileSdk 35
               defaultConfig {
-                  applicationId 'com.hsisa.codeai'
+                  applicationId 'com.hsisa.appsg5ykx'
                   minSdk 24
                   targetSdk 34
                   versionCode 1
@@ -49,7 +49,7 @@ jobs:
           cat > android/app/src/main/AndroidManifest.xml <<'END'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
-              <application android:label="Hsisa Code AI" android:theme="@android:style/Theme.Material.NoActionBar">
+              <application android:label="Hsisa my Average" android:theme="@android:style/Theme.Material.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true"
                       android:windowSoftInputMode="adjustResize"
                       android:configChanges="orientation|screenSize|keyboardHidden">
