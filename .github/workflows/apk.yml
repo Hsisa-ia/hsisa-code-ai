@@ -49,7 +49,7 @@ jobs:
           cat > android/app/src/main/AndroidManifest.xml <<'END'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
-              <application android:label="Hsisa CalCulator" android:theme="@android:style/Theme.Material.NoActionBar">
+              <application android:label="Hsisa CalculatoR" android:theme="@android:style/Theme.Material.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true"
                       android:windowSoftInputMode="adjustResize"
                       android:configChanges="orientation|screenSize|keyboardHidden">
