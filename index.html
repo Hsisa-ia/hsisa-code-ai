@@ -2,531 +2,815 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1300">
-<meta name="theme-color" content="#0b0d14">
-<title>HSISA CODE AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HSISA SCHOOL</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;background:#0b0d14;color:#eef0f6;height:100vh;height:100dvh;display:flex;flex-direction:column;font-size:16px}
-button,input,textarea,select{font:inherit;color:inherit}
-button,.btn{cursor:pointer;border:0;background:#1e2333;border-radius:10px;padding:10px 14px}
-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px}
-h1{font-size:19px;direction:ltr}
-h1 span{color:#38d6c4}
-nav{display:flex;gap:6px;padding:0 14px 10px}
-nav button{flex:1;color:#8d94a8}
-nav button.on{background:#7c5cff;color:#fff}
-.screen{display:none;flex:1;min-height:0;flex-direction:column;gap:10px;padding:0 14px 14px;overflow:auto}
-.screen.on{display:flex}
-.row{display:flex;gap:8px;align-items:center}
-.help{color:#8d94a8;font-size:14px}
-input,select{flex:1;min-width:0;background:#141824;border:1px solid #2a3044;border-radius:10px;padding:10px}
-#type{flex:0 0 auto}
-.item{display:flex;gap:8px}
-.item button:first-child{flex:1;text-align:start;padding:16px}
-.item.on button:first-child{outline:2px solid #38d6c4}
-textarea,iframe{width:100%;border:1px solid #2a3044;border-radius:12px}
-textarea#code{flex:1;min-height:260px;background:#10131c;color:#cdd6f4;padding:12px;font:14px/1.6 monospace;direction:ltr;text-align:left;resize:none}
-iframe{flex:1;min-height:0;background:#fff}
-.ai{border:1px solid #7c5cff;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
-#go{background:#7c5cff;font-weight:700;flex:1}
-#go:disabled{opacity:.5}
-#msg{color:#ffd166;padding:0 14px 8px;font-size:14px}
-#fix{background:#b4233c;display:none}
-#flist{flex:1;display:flex;gap:6px;overflow-x:auto}
-#flist button{white-space:nowrap;direction:ltr}
-#flist button.on{outline:2px solid #38d6c4}
-#apk{background:#0f8a6d;font-weight:700}
-#get{background:#38d6c4;color:#062b25;text-align:center;padding:12px;border-radius:10px;font-weight:700;text-decoration:none}
-#get[hidden]{display:none}
-#auto{flex:none}
-#build{white-space:pre-wrap;max-height:110px;overflow:auto;flex:none}
-#thumb{height:56px;border-radius:8px;display:none}
+:root {
+    --primary: #0a3a2a;
+    --primary-light: #124e3a;
+    --gold: #d4af37;
+    --gold-light: #f3e5ab;
+    --bg: #051f17;
+    --card-bg: #0d4431;
+    --text: #ffffff;
+    --text-muted: #b0c4bc;
+    --accent: #196f53;
+    --danger: #c0392b;
+    --success: #27ae60;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100vw;
+    height: 100dvh;
+    background-color: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+}
+
+.app-container {
+    width: 100vw;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(135deg, var(--bg) 0%, var(--primary) 100%);
+}
+
+header {
+    background-color: rgba(5, 31, 23, 0.95);
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 10;
+}
+
+h1 {
+    font-size: 1.4rem;
+    color: var(--gold);
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.content-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.section {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    animation: fadeIn 0.3s ease;
+    padding-bottom: 20px;
+}
+
+.section.active {
+    display: flex;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+    background-color: var(--card-bg);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+}
+
+.card-title {
+    font-size: 1.05rem;
+    color: var(--gold);
+    margin-bottom: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+select, input {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--primary);
+    border: 1.5px solid rgba(212, 175, 55, 0.4);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.3s;
+}
+
+select:focus, input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
+}
+
+.input-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+.input-group {
+    margin-bottom: 10px;
+}
+
+.btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--gold) 0%, #b89728 100%);
+    color: var(--bg);
+    border: none;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+    transition: transform 0.1s, opacity 0.2s;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-secondary {
+    background: transparent;
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+}
+
+.result-box {
+    margin-top: 12px;
+    padding: 14px;
+    background-color: rgba(0,0,0,0.25);
+    border-radius: 10px;
+    text-align: center;
+    border-right: 4px solid var(--gold);
+}
+
+.result-val {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--gold);
+    margin: 6px 0;
+}
+
+.countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    text-align: center;
+    margin: 14px 0;
+}
+
+.time-box {
+    background-color: var(--primary);
+    padding: 10px 4px;
+    border-radius: 8px;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.time-num {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--gold);
+}
+
+.time-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.timer-display {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--gold);
+    text-align: center;
+    margin: 16px 0;
+    text-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+}
+
+.timer-btns {
+    display: flex;
+    gap: 10px;
+}
+
+nav {
+    background-color: rgba(5, 31, 23, 0.98);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 6px;
+    border-top: 1.5px solid rgba(212, 175, 55, 0.3);
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.3);
+    z-index: 10;
+}
+
+.nav-item {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    flex: 1;
+    padding: 6px 0;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.nav-item svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+}
+
+.nav-item.active {
+    color: var(--gold);
+    background-color: rgba(212, 175, 55, 0.1);
+}
 </style>
 </head>
 <body>
-<header>
-  <h1 style="display:flex;align-items:center;gap:8px"><img src="icon.png" style="width:34px;height:34px;border-radius:9px" alt="">⚡ HSISA <span>CODE AI</span></h1>
-  <button id="size">🔍 الحجم</button>
-</header>
-<nav>
-  <button data-s="sProjects">📁 مشاريعي</button>
-  <button data-s="sCode">💻 الكود</button>
-  <button data-s="sView">👁️ النتيجة</button>
-  <button data-s="sSettings">⚙️ الإعدادات</button>
-</nav>
-<div id="msg"></div>
 
-<section class="screen" id="sProjects">
-  <p class="help">هنا كتصاوب المشاريع. ضغط على مشروع باش تحلو.</p>
-  <div class="row">
-    <select id="type"><option value="web">🌐 موقع</option><option value="apk">📱 تطبيق APK</option><option value="bot">🤖 بوت Discord</option></select>
-    <button id="newP">➕ مشروع جديد</button>
-  </div>
-  <div id="list" style="display:flex;flex-direction:column;gap:8px"></div>
-</section>
+<div class="app-container">
+    <header>
+        <h1>HSISA SCHOOL</h1>
+    </header>
 
-<section class="screen" id="sCode">
-  <div class="row"><b id="pname"></b></div>
-  <div class="row">
-    <select id="files" hidden></select>
-    <div id="flist"></div>
-    <button id="newF">➕ ملف</button>
-    <button id="delF">🗑️</button>
-  </div>
-  <textarea id="code" spellcheck="false"></textarea>
-  <div class="row">
-    <button id="copy">📋 نسخ</button>
-    <button id="undo">↩️ رجوع</button>
-    <button id="down">⬇️ تنزيل</button>
-    <button id="push">🚀 GitHub</button>
-  </div>
-  <div class="row">
-    <input id="appName" placeholder="سمية التطبيق">
-    <label class="btn">🖼️ التصويرة<input id="icon" type="file" accept="image/*" hidden></label>
-    <img id="iconView" alt="" width="44" height="44" hidden>
-  </div>
-  <button id="apk">📦 صاوب APK</button>
-  <div id="build" class="help"></div>
-  <a id="get" hidden>⬇️ نزّل APK</a>
-  <div class="row"><label class="help"><input type="checkbox" id="auto" checked> الإصلاح التلقائي</label><button id="where" hidden></button></div>
-  <div class="ai">
-    <b>✨ قول للذكاء الاصطناعي شنو يدير</b>
-    <input id="prompt" placeholder="مثلا: زيد زر أحمر، ولا صلح الغلط">
-    <div class="row">
-      <label class="btn">📷 صورة الغلط<input id="shot" type="file" accept="image/*" hidden></label>
-      <img id="thumb" alt="">
-      <button id="go">✨ صايب</button>
+    <div class="content-area">
+        <!-- قسم حساب المعدل العام -->
+        <div id="section-calc" class="section active">
+            <div class="card">
+                <div class="card-title">اختر المستوى الدراسي</div>
+                <div class="input-group">
+                    <select id="level-select" onchange="updateBranchesOrSubjects()">
+                        <optgroup label="التعليم الابتدائي">
+                            <option value="primary">التعليم الابتدائي (السواتر كلها)</option>
+                        </optgroup>
+                        <optgroup label="التعليم الإعدادي">
+                            <option value="col_1">الأولى إعدادي</option>
+                            <option value="col_2">الثانية إعدادي</option>
+                            <option value="col_3">الثالثة إعدادي (الجهوي)</option>
+                        </optgroup>
+                        <optgroup label="التعليم الثانوي التأهيلي">
+                            <option value="tc">الجذع المشترك</option>
+                            <option value="bac1">الأولى باكالوريا</option>
+                            <option value="bac2">الثانية باكالوريا</option>
+                        </optgroup>
+                        <optgroup label="التعليم العالي (الجامعة)">
+                            <option value="univ">الجامعة (S1 - S6)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="input-group" id="branch-group" style="display:none; margin-top: 10px;">
+                    <label id="branch-label">اختر الشعبة / الفصل:</label>
+                    <select id="sub-level-select" onchange="updateSubjects()">
+                        <!-- يتم تعبئتها ديناميكياً -->
+                    </select>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">إدخال النقط (من 20)</div>
+                <div id="subjects-container">
+                    <!-- يتم تعبئتها ديناميكياً -->
+                </div>
+                <button class="btn" onclick="calculateAverage()">احسب المعدل العام</button>
+            </div>
+
+            <div class="card" id="result-card" style="display:none;">
+                <div class="card-title">النتيجة النهائية</div>
+                <div class="result-box">
+                    <div>المعدل المحسوب</div>
+                    <div class="result-val" id="final-avg">0.00</div>
+                    <div id="final-status" style="font-weight: 700; margin-top: 6px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم العداد التنازلي -->
+        <div id="section-timer" class="section">
+            <div class="card">
+                <div class="card-title">العد التنازلي للامتحانات</div>
+                <div class="input-group">
+                    <label>تاريخ الامتحان:</label>
+                    <input type="date" id="exam-date" value="2025-06-10" onchange="updateCountdown()">
+                </div>
+                
+                <div class="countdown-grid">
+                    <div class="time-box">
+                        <div class="time-num" id="days">00</div>
+                        <div class="time-label">أيام</div>
+                    </div>
+                    <div class="time-box">
+                        <div class="time-num" id="hours">00</div>
+                        <div class="time-label">ساعات</div>
+                    </div>
+                    <div class="time-box">
+                        <div class="time-num" id="mins">00</div>
+                        <div class="time-label">دقائق</div>
+                    </div>
+                    <div class="time-box">
+                        <div class="time-num" id="secs">00</div>
+                        <div class="time-label">ثواني</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- قسم بومودورو -->
+        <div id="section-pomo" class="section">
+            <div class="card" style="text-align: center;">
+                <div class="card-title" style="justify-content: center;">مؤقت بومودورو للمراجعة</div>
+                <div id="pomo-status" style="color: var(--gold); font-weight: 700; font-size: 1.1rem;">وقت التركيز</div>
+                <div class="timer-display" id="pomo-time">25:00</div>
+                <div class="timer-btns">
+                    <button class="btn" id="pomo-start-btn" onclick="togglePomo()">بدء التركيز</button>
+                    <button class="btn btn-secondary" onclick="resetPomo()">إعادة ضبط</button>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
-</section>
 
-<section class="screen" id="sView">
-  <div class="row"><button id="run">▶️ تشغيل من جديد</button><button id="fix">🔧 صلح الغلط</button></div>
-  <iframe id="preview" sandbox="allow-scripts allow-modals allow-forms" title="النتيجة"></iframe>
-</section>
+    <nav>
+        <button class="nav-item active" onclick="switchTab('calc', this)">
+            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+            المعدل
+        </button>
+        <button class="nav-item" onclick="switchTab('timer', this)">
+            <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+            العداد
+        </button>
+        <button class="nav-item" onclick="switchTab('pomo', this)">
+            <svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+            بومودورو
+        </button>
+    </nav>
+</div>
 
-<section class="screen" id="sSettings">
-  <b>مفتاح Gemini (باش يخدم الذكاء الاصطناعي)</b>
-  <div class="row"><input id="key" type="password" placeholder="لصق المفتاح هنا"><button id="save">حفظ</button></div>
-  <b>GitHub (غير إلا بغيتي ترفع المشروع)</b>
-  <div class="row"><input id="repo" placeholder="username/repo" dir="ltr"></div>
-  <div class="row"><input id="token" type="password" placeholder="GitHub token"></div>
-</section>
-<script type="text/plain" id="wf">
-name: Build APK
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-concurrency:
-  group: apk
-  cancel-in-progress: true
-permissions:
-  contents: write
-jobs:
-  apk:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Create Android project
-        run: |
-          mkdir -p android/app/src/main/java/com/hsisa/codeai android/app/src/main/assets
-          if [ -f app.html ]; then cp app.html android/app/src/main/assets/index.html; else cp index.html android/app/src/main/assets/; fi
-
-          cat > android/settings.gradle <<'END'
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-          include ':app'
-          END
-
-          cat > android/app/build.gradle <<'END'
-          plugins { id 'com.android.application' version '8.7.3' }
-          android {
-              namespace 'com.hsisa.codeai'
-              compileSdk 35
-              defaultConfig {
-                  applicationId 'com.hsisa.app__ID__'
-                  minSdk 24
-                  targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
-              }
-          }
-          END
-
-          cat > android/app/src/main/AndroidManifest.xml <<'END'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET"/>
-              <application android:label="__NAME__" android:theme="@android:style/Theme.Material.NoActionBar">
-                  <activity android:name=".MainActivity" android:exported="true"
-                      android:windowSoftInputMode="adjustResize"
-                      android:configChanges="orientation|screenSize|keyboardHidden">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN"/>
-                          <category android:name="android.intent.category.LAUNCHER"/>
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          END
-
-          cat > android/app/src/main/java/com/hsisa/codeai/MainActivity.java <<'END'
-          package com.hsisa.codeai;
-
-          import android.app.Activity;
-          import android.content.Intent;
-          import android.net.Uri;
-          import android.webkit.ValueCallback;
-          import android.os.Bundle;
-          import android.webkit.WebChromeClient;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import java.io.InputStream;
-          import java.util.Scanner;
-
-          public class MainActivity extends Activity {
-              private ValueCallback<Uri[]> pick;
-
-              @Override
-              protected void onActivityResult(int request, int result, Intent data) {
-                  if (pick == null) return;
-                  pick.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
-                  pick = null;
-              }
-
-              @Override
-              protected void onCreate(Bundle state) {
-                  super.onCreate(state);
-                  WebView web = new WebView(this);
-                  WebSettings s = web.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  s.setUseWideViewPort(true);
-                  s.setLoadWithOverviewMode(true);
-                  s.setSupportZoom(true);
-                  s.setBuiltInZoomControls(true);
-                  s.setDisplayZoomControls(false);
-                  web.setWebChromeClient(new WebChromeClient() {
-                      @Override
-                      public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
-                          if (pick != null) pick.onReceiveValue(null);
-                          pick = cb;
-                          startActivityForResult(params.createIntent(), 1);
-                          return true;
-                      }
-                  });
-                  web.setDownloadListener((url, agent, disposition, mime, size) -> {
-                      if (url.startsWith("https:")) startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                  });
-                  setContentView(web);
-                  try (InputStream in = getAssets().open("index.html")) {
-                      String html = new Scanner(in, "UTF-8").useDelimiter("\\A").next();
-                      web.loadDataWithBaseURL("https://hsisa.app/", html, "text/html", "UTF-8", null);
-                  } catch (Exception e) {
-                      throw new RuntimeException(e);
-                  }
-              }
-          }
-          END
-
-          if [ -f icon.png ]; then
-            mkdir -p android/app/src/main/res/drawable
-            cp icon.png android/app/src/main/res/drawable/ic.png
-            sed -i 's|<application |<application android:icon="@drawable/ic" |' android/app/src/main/AndroidManifest.xml
-          fi
-      - name: Build
-        run: |
-          set -o pipefail
-          gradle -p android assembleDebug 2>&1 | tee build.log
-      - name: Publish
-        if: ${{ !cancelled() }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: apk-${{ github.run_number }}
-        run: |
-          APK=android/app/build/outputs/apk/debug/app-debug.apk
-          if [ -f "$APK" ]; then
-            gh release create "$TAG" "$APK" --title "$TAG" --notes OK --target "$GITHUB_SHA"
-          else
-            tail -c 5000 build.log > err.txt || echo 'build did not start' > err.txt
-            gh release create "$TAG" --title "$TAG" --notes-file err.txt --prerelease --target "$GITHUB_SHA"
-          fi
-</script>
 <script>
-const $=id=>document.getElementById(id);
-const say=t=>$('msg').textContent=t;
-$('key').value=localStorage.getItem('geminiKey')||'';
-function go(id){
-  document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.id===id));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
-  if(id==='sView')run();
+function switchTab(tabId, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('section-' + tabId).classList.add('active');
+    el.classList.add('active');
 }
-// المعاينة معزولة باش الكود ما يوصلش للمفتاح ديالك
-const shim=`<script>addEventListener('error',e=>parent.postMessage({hsisaError:String(e.message),line:e.lineno},'*'));try{localStorage.length}catch(e){const m={};Object.defineProperty(window,'localStorage',{value:{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]},clear:()=>{for(const k in m)delete m[k]}}})}<\/script>`;
-let lastError='';
-function run(){
-  lastError='';$('fix').style.display='none';
-  const f=cur().files;
-  let c=f['index.html'];
-  if(c===undefined)c=cur().file.endsWith('.html')?f[cur().file]:'<p dir="rtl" style="font-family:sans-serif">هاد المشروع ما عندوش معاينة. ضغط على 💻 الكود.</p>';
-  c=c.replace(/<link[^>]*href=["']([^"']+\.css)["'][^>]*>/gi,(m,n)=>n in f?'<style>'+f[n]+'</style>':m)
-     .replace(/<script[^>]*src=["']([^"']+\.js)["'][^>]*><\/script>/gi,(m,n)=>n in f?'<script>'+f[n]+'<\/script>':m);
-  const at=c.match(/<head[^>]*>/i)||c.match(/<!doctype[^>]*>/i);
-  $('preview').srcdoc=at?c.slice(0,at.index+at[0].length)+shim+c.slice(at.index+at[0].length):shim+c;
-}
-addEventListener('message',e=>{
-  if(e.source!==$('preview').contentWindow||!e.data||!e.data.hsisaError)return;
-  lastError=e.data.hsisaError;$('fix').style.display='block';
-  const name=cur().files['index.html']===undefined?cur().file:'index.html';
-  const src=cur().files[name]||'';
-  const line=/<(script|link)[^>]*(src|href)=["'](?!http)/i.test(src)?0:e.data.line;
-  errAt=line?{name,line}:null;
-  $('where').hidden=!errAt;if(errAt)$('where').textContent='📍 '+name+' السطر '+line;
-  say('⚠️ كاين غلط: '+lastError+(line?' (السطر '+line+')':''));
-  if($('auto').checked&&$('key').value&&!fixing){clearTimeout(fixTimer);fixTimer=setTimeout(autoFix,900)}
-});
-$('run').onclick=run;
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.s));
-let width=Number(localStorage.getItem('hsisaWidth'))||900;
-const viewport=()=>document.querySelector('meta[name=viewport]').content='width='+width;
-$('size').onclick=()=>{width={500:900,900:1100,1100:1300,1300:500}[width]||900;localStorage.setItem('hsisaWidth',width);viewport()};
-viewport();
-$('save').onclick=()=>{localStorage.setItem('geminiKey',$('key').value.trim());say('✅ تحفظ المفتاح')};
-$('copy').onclick=()=>navigator.clipboard.writeText($('code').value).then(()=>say('📋 تنسخ الكود'),()=>say('❌ ما تنسخش'));
 
-const page=t=>'<!DOCTYPE html>\n<html lang="ar" dir="rtl">\n<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>\n<body style="font-family:sans-serif;text-align:center">\n<h1>'+t+'</h1>\n</body>\n</html>\n';
-const BOT=`import os
-import discord
-
-intents = discord.Intents.default()
-intents.members = True
-client = discord.Client(intents=intents)
-
-@client.event
-async def on_member_join(member):
-    for channel in member.guild.text_channels:
-        if channel.name == 'welcome':
-            await channel.send(f'مرحباً {member.mention}!')
-            break
-
-client.run(os.environ['DISCORD_TOKEN'])
-`;
-function makeProject(name,type){
-  const safe=name.replace(/[^\p{L}\p{N} ]/gu,'').trim()||'App';
-  let files={'index.html':page(safe)};
-  if(type==='bot')files={'bot.py':BOT,'requirements.txt':'discord.py\n'};
-  if(type==='apk')files['.github/workflows/apk.yml']=$('wf').textContent.replace(/^\n/,'').replace('__NAME__',safe).replace('__ID__',Date.now().toString(36));
-  return {name,files,file:Object.keys(files)[0],repo:''};
-}
-let data,old='';
-try{data=JSON.parse(localStorage.getItem('hsisaProjects'))}catch(e){}
-if(!data||!data.list||!data.list.length)data={i:0,list:[makeProject('مشروعي','web')]};
-const cur=()=>data.list[data.i];
-function save(){try{localStorage.setItem('hsisaProjects',JSON.stringify(data))}catch(e){say('❌ ما قدرناش نحفظو، عمرات الذاكرة')}}
-function load(){
-  const p=cur();
-  $('list').replaceChildren(...data.list.map((x,i)=>{
-    const d=document.createElement('div');d.className='item'+(i===data.i?' on':'');
-    const open=document.createElement('button');open.textContent='📁 '+x.name+' ('+Object.keys(x.files).length+')';
-    open.onclick=()=>{data.i=i;save();load();go('sCode')};
-    const del=document.createElement('button');del.textContent='🗑️';
-    del.onclick=()=>{if(!confirm('تمسح المشروع '+x.name+'؟'))return;const keep=cur();data.list.splice(i,1);if(!data.list.length)data.list=[makeProject('مشروعي','web')];data.i=Math.max(0,data.list.indexOf(keep));save();load()};
-    d.append(open,del);return d;
-  }));
-  $('pname').textContent='📁 '+p.name;
-  $('flist').replaceChildren(...Object.keys(p.files).map(n=>{const b=document.createElement('button');b.textContent='📄 '+n.split('/').pop();b.className=n===p.file?'on':'';b.onclick=()=>{p.file=n;save();load()};return b}));
-  $('where').hidden=true;tries=0;
-  $('appName').value=p.appName||p.name;
-  $('iconView').hidden=!p.icon;if(p.icon)$('iconView').src='data:image/png;base64,'+p.icon;
-  $('files').replaceChildren(...Object.keys(p.files).map(n=>new Option('📄 '+n,n,false,n===p.file)));
-  $('code').value=p.files[p.file];
-  $('repo').value=p.repo;
-  old='';run();
-}
-$('files').onchange=e=>{cur().file=e.target.value;save();load()};
-$('code').oninput=()=>{cur().files[cur().file]=$('code').value;save()};
-$('repo').oninput=()=>{cur().repo=$('repo').value.trim();save()};
-$('newP').onclick=()=>{const n=prompt('سمية المشروع؟');if(!n)return;data.list.push(makeProject(n,$('type').value));data.i=data.list.length-1;save();load();go('sCode')};
-$('newF').onclick=()=>{const n=(prompt('سمية الملف؟ مثلا style.css')||'').trim();if(!n)return;if(!(n in cur().files))cur().files[n]='';cur().file=n;save();load()};
-$('delF').onclick=()=>{const p=cur();if(Object.keys(p.files).length<2){say('خاص يبقى ملف واحد على الأقل');return}if(!confirm('تمسح '+p.file+'؟'))return;delete p.files[p.file];p.file=Object.keys(p.files)[0];save();load()};
-$('undo').onclick=()=>{if(!old){say('ما كاين ما يرجع');return}$('code').value=old;old='';$('code').oninput();run()};
-$('down').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('code').value],{type:'text/plain'}));a.download=cur().file.split('/').pop();a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$('token').value=localStorage.getItem('ghToken')||'';
-$('token').onchange=()=>localStorage.setItem('ghToken',$('token').value.trim());
-const ghHead=()=>({Authorization:'Bearer '+$('token').value.trim(),Accept:'application/vnd.github+json'});
-async function gh(path,opt){
-  const r=await fetch('https://api.github.com/repos/'+path,{headers:ghHead(),cache:'no-store',...opt});
-  const d=await r.json();
-  if(!r.ok){const e=new Error(d.message);e.status=r.status;throw e}
-  return d;
-}
-async function upload(repo,files){
-  let commit='';
-  for(const [n,text,b64] of files){
-    say('⏳ كنرفعو '+n);
-    const path=repo+'/contents/'+n.split('/').map(encodeURIComponent).join('/');
-    let sha;
-    try{sha=(await gh(path)).sha}catch(e){if(e.status!==404)throw e}
-    let bin='';if(!b64)for(const x of new TextEncoder().encode(text))bin+=String.fromCharCode(x);
-    commit=(await gh(path,{method:'PUT',body:JSON.stringify({message:'update '+n,content:b64||btoa(bin),sha})})).commit.sha;
-  }
-  return commit;
-}
-function ready(){
-  if($('token').value.trim()&&/^[\w.-]+\/[\w.-]+$/.test(cur().repo))return true;
-  go('sSettings');say('كتب username/repo والـ token، ورجع لصفحة الكود');return false;
-}
-const WF='.github/workflows/apk.yml';
-$('appName').oninput=()=>{cur().appName=$('appName').value;save()};
-$('icon').onchange=()=>{
-  const f=$('icon').files[0],p=cur();if(!f)return;
-  const img=new Image();
-  img.onload=()=>{
-    const c=document.createElement('canvas');c.width=c.height=192;
-    const m=Math.min(img.width,img.height);
-    c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,192,192);
-    p.icon=c.toDataURL('image/png').split(',')[1];save();URL.revokeObjectURL(img.src);
-    if(cur()===p)load();
-  };
-  img.onerror=()=>say('❌ هاد التصويرة ما تحلاتش');
-  img.src=URL.createObjectURL(f);$('icon').value='';
-};
-$('push').onclick=async()=>{
-  const p=cur();
-  if(!ready()||!confirm('نرفعو الملفات لـ '+p.repo+'؟ الملفات اللي عندهم نفس السمية غادي يتبدلو.'))return;
-  $('push').disabled=true;
-  try{await upload(p.repo,Object.entries(p.files).sort(([a],[b])=>a.startsWith('.github')-b.startsWith('.github')));say('✅ تطلعو الملفات لـ GitHub')}
-  catch(e){say('❌ '+e.message)}
-  finally{$('push').disabled=false}
-};
-$('apk').onclick=async()=>{
-  const p=cur();
-  if(p.files['index.html']===undefined){say('❌ APK خاصو ملف index.html');return}
-  if(!ready()||!confirm('نرفعو المشروع لـ '+p.repo+' ونصاوبو APK؟'))return;
-  $('apk').disabled=true;$('get').hidden=true;
-  const status=t=>$('build').textContent=t;
-  try{
-    let id=0;for(const c of p.repo)id=(id*31+c.charCodeAt(0))>>>0;
-    const safe=(p.appName||p.name).replace(/[^\p{L}\p{N} ]/gu,'').trim()||'App';
-    p.files[WF]=$('wf').textContent.replace(/^\n/,'').replace('__NAME__',safe).replace('__ID__',id.toString(36));save();load();
-    const rest=Object.entries(p.files).filter(([n])=>n!==WF&&n!=='app.html');
-    const commit=await upload(p.repo,[...rest,...(p.icon?[['icon.png','',p.icon]]:[]),[WF,p.files[WF]],['app.html',bundle()+'\n<!-- '+Date.now()+' -->']]);
-    say('✅ تطلع المشروع');
-    for(let i=0;i<90;i++){
-      status('⏳ APK كيتصاوب... خلي التطبيق محلول ('+i*10+' ثانية)');
-      await wait(window.hsisaPoll||10000);
-      const run=(await gh(p.repo+'/actions/runs?head_sha='+commit)).workflow_runs[0];
-      if(!run||run.status!=='completed')continue;
-      const rel=await gh(p.repo+'/releases/tags/apk-'+run.run_number);
-      if(run.conclusion==='success'&&rel.assets[0]){
-        $('get').href=rel.assets[0].browser_download_url;$('get').hidden=false;status('✅ APK واجد ('+(p.appName||p.name)+')');
-      }else status('❌ البناء فشل:\n'+(rel.body||'').slice(-1500));
-      return;
+// قاعدة البيانات الشاملة لجميع المستويات في المغرب
+const educationalData = {
+    primary: {
+        name: "التعليم الابتدائي",
+        subLevels: {
+            all: [
+                {name: "اللغة العربية", coef: 5},
+                {name: "الرياضيات", coef: 4},
+                {name: "النشاط العلمي", coef: 2},
+                {name: "التربية الإسلامية", coef: 2},
+                {name: "اللغة الفرنسية", coef: 3},
+                {name: "الاجتماعيات / التربية الفنية", coef: 1}
+            ]
+        }
+    },
+    col_1: {
+        name: "الأولى إعدادي",
+        subLevels: {
+            general: [
+                {name: "اللغة العربية", coef: 4},
+                {name: "الرياضيات", coef: 4},
+                {name: "الفيزياء والكيمياء", coef: 2},
+                {name: "علوم الحياة والأرض", coef: 2},
+                {name: "اللغة الفرنسية", coef: 4},
+                {name: "الاجتماعيات", coef: 3},
+                {name: "التربية الإسلامية", coef: 2},
+                {name: "اللغة الأنجليزية", coef: 2},
+                {name: "التكنولوجيا / إعلاميات", coef: 1}
+            ]
+        }
+    },
+    col_2: {
+        name: "الثانية إعدادي",
+        subLevels: {
+            general: [
+                {name: "اللغة العربية", coef: 4},
+                {name: "الرياضيات", coef: 4},
+                {name: "الفيزياء والكيمياء", coef: 2},
+                {name: "علوم الحياة والأرض", coef: 2},
+                {name: "اللغة الفرنسية", coef: 4},
+                {name: "الاجتماعيات", coef: 3},
+                {name: "التربية الإسلامية", coef: 2},
+                {name: "اللغة الأنجليزية", coef: 2},
+                {name: "التكنولوجيا", coef: 1}
+            ]
+        }
+    },
+    col_3: {
+        name: "الثالثة إعدادي",
+        subLevels: {
+            general: [
+                {name: "الرياضيات (مراقبة + وطني/محلي)", coef: 5},
+                {name: "اللغة العربية (مراقبة + جهوي)", coef: 4},
+                {name: "الفرنسية (مراقبة + محلي)", coef: 4},
+                {name: "الفيزياء والكيمياء", coef: 3},
+                {name: "علوم الحياة والأرض", coef: 3},
+                {name: "الاجتماعيات (جهوي)", coef: 3},
+                {name: "التربية الإسلامية (جهوي)", coef: 2},
+                {name: "اللغة الإنجليزية", coef: 2},
+                {name: "التربية البدنية", coef: 1}
+            ]
+        }
+    },
+    tc: {
+        name: "الجذع المشترك",
+        subLevels: {
+            science: [
+                {name: "الرياضيات", coef: 4},
+                {name: "الفيزياء والكيمياء", coef: 4},
+                {name: "علوم الحياة والأرض", coef: 3},
+                {name: "اللغة العربية", coef: 2},
+                {name: "اللغة الفرنسية", coef: 3},
+                {name: "اللغة الأنجليزية", coef: 2},
+                {name: "الفلسفة / التربية الإسلامية", coef: 2},
+                {name: "التاريخ والجغرافيا", coef: 2}
+            ],
+            arts: [
+                {name: "اللغة العربية", coef: 5},
+                {name: "اللغة الفرنسية", coef: 4},
+                {name: "التاريخ والجغرافيا", coef: 4},
+                {name: "الفلسفة / التربية الإسلامية", coef: 3},
+                {name: "اللغة الأنجليزية", coef: 3},
+                {name: "الرياضيات", coef: 2},
+                {name: "علوم الحياة والأرض", coef: 1}
+            ],
+            tech: [
+                {name: "الرياضيات", coef: 4},
+                {name: "العلوم المهندس / التكنولوجيا", coef: 4},
+                {name: "الفيزياء والكيمياء", coef: 4},
+                {name: "اللغة الفرنسية", coef: 3},
+                {name: "اللغة العربية", coef: 2},
+                {name: "اللغة الأنجليزية", coef: 2},
+                {name: "التاريخ والجغرافيا", coef: 2}
+            ]
+        }
+    },
+    bac1: {
+        name: "الأولى باكالوريا",
+        subLevels: {
+            pc_svt: [
+                {name: "الرياضيات", coef: 4},
+                {name: "الفيزياء والكيمياء", coef: 4},
+                {name: "علوم الحياة والأرض", coef: 4},
+                {name: "اللغة الفرنسية", coef: 4},
+                {name: "اللغة العربية (جهوي)", coef: 2},
+                {name: "التربية الإسلامية (جهوي)", coef: 2},
+                {name: "التاريخ والجغرافيا (جهوي)", coef: 2},
+                {name: "اللغة الإنجليزية", coef: 2},
+                {name: "الفلسفة", coef: 2}
+            ],
+            eco: [
+                {name: "الاقتصاد والتنظيم", coef: 4},
+                {name: "المحاسبة", coef: 4},
+                {name: "الرياضيات", coef: 4},
+                {name: "اللغة الفرنسية", coef: 4},
+                {name: "اللغة العربية (جهوي)", coef: 2},
+                {name: "التاريخ والجغرافيا (جهوي)", coef: 3},
+                {name: "التربية الإسلامية (جهوي)", coef: 2},
+                {name: "اللغة الإنجليزية", coef: 3}
+            ],
+            arts: [
+                {name: "اللغة العربية وآدابها (جهوي)", coef: 4},
+                {name: "التاريخ والجغرافيا (جهوي)", coef: 4},
+                {name: "اللغة الفرنسية", coef: 4},
+                {name: "اللغة الأجنبية الثانية", coef: 3},
+                {name: "الفلسفة", coef: 2},
+                {name: "الرياضيات", coef: 2},
+                {name: "التربية الإسلامية (جهوي)", coef: 2}
+            ]
+        }
+    },
+    bac2: {
+        name: "الثانية باكالوريا",
+        subLevels: {
+            pc: [
+                {name: "الرياضيات (وطني)", coef: 7},
+                {name: "الفيزياء والكيمياء (وطني)", coef: 7},
+                {name: "علوم الحياة والأرض (وطني)", coef: 5},
+                {name: "اللغة الفرنسية", coef: 4},
+                {name: "الفلسفة (وطني)", coef: 2},
+                {name: "اللغة الإنجليزية", coef: 2},
+                {name: "التاريخ والجغرافيا", coef: 2},
+                {name: "التربية الإسلامية", coef: 2}
+            ],
+            svt: [
+                {name: "علوم الحياة والأرض (وطني)", coef: 7},
+                {name: "الرياضيات (وطني)", coef: 7},
+                {name: "الفيزياء والكيمياء (وطني)", coef: 5},
+                {name: "اللغة الفرنسية", coef: 4},
+                {name: "الفلسفة (وطني)", coef: 2},
+                {name: "اللغة الإنجليزية", coef: 2},
+                {name: "التاريخ والجغرافيا", coef: 2},
+                {name: "التربية الإسلامية", coef: 2}
+            ],
+            eco: [
+                {name: "الاقتصاد والتنظيم (وطني)", coef: 6},
+                {name: "المحاسبة والرياضيات المالية (وطني)", coef: 6},
+                {name: "الرياضيات التطبيقية (وطني)", coef: 6},
+                {name: "اللغة الفرنسية", coef: 4},
+                {name: "الفلسفة (وطني)", coef: 2},
+                {name: "اللغة الإنجليزية", coef: 3},
+                {name: "التاريخ والجغرافيا", coef: 3}
+            ],
+            arts: [
+                {name: "اللغة العربية وآدابها (وطني)", coef: 6},
+                {name: "التاريخ والجغرافيا (وطني)", coef: 4},
+                {name: "الفلسفة (وطني)", coef: 4},
+                {name: "اللغة الأجنبية الثانية (وطني)", coef: 4},
+                {name: "اللغة الفرنسية", coef: 3},
+                {name: "التربية الإسلامية", coef: 3},
+                {name: "الرياضيات", coef: 2}
+            ]
+        }
+    },
+    univ: {
+        name: "التعليم العالي (الجامعة)",
+        subLevels: {
+            s1: [
+                {name: "الموحدة 1", coef: 3},
+                {name: "الموحدة 2", coef: 3},
+                {name: "الموحدة 3", coef: 3},
+                {name: "الموحدة 4", coef: 2},
+                {name: "الموحدة 5", coef: 2},
+                {name: "الموحدة 6", coef: 2}
+            ],
+            s2: [
+                {name: "الموحدة 1", coef: 3},
+                {name: "الموحدة 2", coef: 3},
+                {name: "الموحدة 3", coef: 3},
+                {name: "الموحدة 4", coef: 2},
+                {name: "الموحدة 5", coef: 2},
+                {name: "الموحدة 6", coef: 2}
+            ],
+            s3: [
+                {name: "الموحدة 1", coef: 3},
+                {name: "الموحدة 2", coef: 3},
+                {name: "الموحدة 3", coef: 3},
+                {name: "الموحدة 4", coef: 2},
+                {name: "الموحدة 5", coef: 2}
+            ],
+            s4: [
+                {name: "الموحدة 1", coef: 3},
+                {name: "الموحدة 2", coef: 3},
+                {name: "الموحدة 3", coef: 3},
+                {name: "الموحدة 4", coef: 2},
+                {name: "الموحدة 5", coef: 2}
+            ],
+            s5: [
+                {name: "الموحدة 1", coef: 4},
+                {name: "الموحدة 2", coef: 4},
+                {name: "الموحدة 3", coef: 3},
+                {name: "الموحدة 4", coef: 3}
+            ],
+            s6: [
+                {name: "الموحدة 1", coef: 4},
+                {name: "الموحدة 2", coef: 4},
+                {name: "الموحدة 3", coef: 4},
+                {name: "مشروع نهاية التكوين / التخرج", coef: 5}
+            ]
+        }
     }
-    status('⌛ طول بزاف. شوف Actions فـ GitHub.');
-  }catch(e){status('❌ '+e.message)}
-  finally{$('apk').disabled=false}
 };
 
-let shot=null;
-function clearShot(){shot=null;$('shot').value='';$('thumb').style.display='none'}
-$('shot').onchange=()=>{
-  const f=$('shot').files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{
-    const parts=r.result.split(',');
-    shot={};
-    shot.mime_type=f.type;
-    shot.data=parts.pop();
-    $('thumb').src=r.result;
-    $('thumb').style.display='block';
-    say('📷 تزادت الصورة، ضغط على صايب');
-  };
-  r.readAsDataURL(f);
-};
-$('fix').onclick=()=>{$('prompt').value='صلح هاد الغلط: '+lastError;go('sCode');askAI()};
-let errAt=null,tries=0,fixing=false,fixTimer;
-$('where').onclick=()=>{
-  if(!errAt)return;cur().file=errAt.name;const at=errAt;load();go('sCode');errAt=at;$('where').hidden=false;$('where').textContent='📍 '+at.name+' السطر '+at.line;
-  const l=$('code').value.split('\n'),a=l.slice(0,at.line-1).join('\n').length+(at.line>1?1:0);
-  $('code').focus();$('code').setSelectionRange(a,a+(l[at.line-1]||'').length);
-};
-async function gemini(parts,config){
-  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent($('key').value.trim()),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts}],generationConfig:{maxOutputTokens:16384,...config}})});
-  const d=await res.json();
-  if(d.error)throw new Error(d.error.message);
-  return d.candidates[0].content.parts.map(x=>x.text).join('');
-}
-async function autoFix(){
-  if(fixing||$('go').disabled)return;
-  if(tries>=3){say('❌ جربت 3 مرات وما تصلحش. وصف المشكل ولا زيد صورة.');return}
-  fixing=true;tries++;$('go').disabled=true;
-  const p=cur(),err=lastError;
-  const code=Object.fromEntries(Object.entries(p.files).filter(([n])=>/\.(html|css|js)$/.test(n)&&n!=='app.html'));
-  say('🔧 كنصلح الغلط بوحدي ('+tries+'/3)...');
-  try{
-    const out=JSON.parse(await gemini([{text:'A web project has this JavaScript error: '+err+(errAt?' at line '+errAt.line+' of '+errAt.name:'')+'. Files as JSON: '+JSON.stringify(code)+'. Fix the cause without removing features. Return JSON {"file":"<name of the one file you changed>","content":"<its complete new content>"}.'}],{responseMimeType:'application/json'}));
-    if(!(out.file in code)||!out.content)throw new Error('جواب ماشي صحيح');
-    if(cur()!==p)return;
-    p.file=out.file;const before=p.files[out.file];p.files[out.file]=out.content;save();
-    const n=tries;load();tries=n;old=before;
-    go('sView');say('✅ صلحت '+out.file+'، كنجرب...');
-  }catch(e){say('❌ ما قدرتش نصلح: '+e.message)}
-  finally{fixing=false;$('go').disabled=false}
-}
-function bundle(){
-  const f=cur().files;
-  return f['index.html']
-    .replace(/<link[^>]*href=["']([^"']+\.css)["'][^>]*>/gi,(m,n)=>n in f?'<style>'+f[n]+'</style>':m)
-    .replace(/<script[^>]*src=["']([^"']+\.js)["'][^>]*><\/script>/gi,(m,n)=>n in f?'<script>'+f[n]+'<\/script>':m);
-}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-$('prompt').onkeydown=e=>{if(e.key==='Enter'&&!$('go').disabled)askAI()};
-$('go').onclick=askAI;
+function updateBranchesOrSubjects() {
+    const levelKey = document.getElementById('level-select').value;
+    const levelObj = educationalData[levelKey];
+    const branchGroup = document.getElementById('branch-group');
+    const subSelect = document.getElementById('sub-level-select');
+    const branchLabel = document.getElementById('branch-label');
 
-async function askAI(){
-  if($('go').disabled)return;
-  tries=0;
-  const p=$('prompt').value.trim()||(shot?'صلح المشكل اللي باين فالصورة':''), key=$('key').value.trim();
-  if(!key){go('sSettings');say('لصق مفتاح Gemini أولا وبرك على حفظ');return}
-  if(!p){say('كتب شنو بغيتي، ولا زيد صورة ديال الغلط');return}
-  $('go').disabled=true;
-  say('⏳ Gemini كيكتب الكود... صبر شوية');
-  try{
-    const project=cur(),file=project.file;
-    const order='You are a coding assistant. You are editing the file "'+file+'". Its current content is:\n'+$('code').value+'\n---\nRequest: '+p+'. Return the complete new content of that file, keeping what the user did not ask to change. If the request is a website, web app or browser game, return a complete single HTML file with plain CSS and JavaScript, no external libraries, starts automatically, works on mobile with touch buttons, text in Arabic, beautiful. The app must fill the whole phone screen like a native app: include a width=device-width viewport meta, html and body with margin:0 and height:100%, the main container 100vw by 100dvh with flex or grid that stretches its content; never a small centered card with empty space around it; check that the grid has no empty cells. If the request is code in another language like Python or JavaScript or a Discord bot, return ONLY that code in that language, complete and correct, with short Arabic comments. In all cases return ONLY code, no explanation, no markdown fences.';
-    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(key),{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({contents:[{parts:shot?[{text:order+' The attached screenshot shows the problem to fix.'},{inline_data:shot}]:[{text:order}]}],generationConfig:{maxOutputTokens:16384}})
+    const subKeys = Object.keys(levelObj.subLevels);
+    
+    if (subKeys.length === 1 && subKeys[0] === 'all' || subKeys[0] === 'general') {
+        branchGroup.style.display = 'none';
+        subSelect.innerHTML = `<option value="${subKeys[0]}">عام</option>`;
+        updateSubjects();
+    } else {
+        branchGroup.style.display = 'block';
+        if (levelKey === 'univ') {
+            branchLabel.innerText = "اختر الفصل الجامعي (Semester):";
+        } else {
+            branchLabel.innerText = "اختر الشعبة / المسلك:";
+        }
+        
+        let html = '';
+        const names = {
+            science: "علوم", arts: "آداب وعلوم إنسانية", tech: "تكنولوجي",
+            pc_svt: "علوم تجريبية (فيزياء / حياة وأرض)", eco: "علوم اقتصادية",
+            pc: "علوم فيزيائية", svt: "علوم الحياة والأرض",
+            s1: "السداسي الأول (S1)", s2: "السداسي الثاني (S2)",
+            s3: "السداسي الثالث (S3)", s4: "السداسي الرابع (S4)",
+            s5: "السداسي الخامس (S5)", s6: "السداسي السادس (S6)"
+        };
+        
+        subKeys.forEach(key => {
+            html += `<option value="${key}">${names[key] || key}</option>`;
+        });
+        subSelect.innerHTML = html;
+        updateSubjects();
+    }
+}
+
+function updateSubjects() {
+    const levelKey = document.getElementById('level-select').value;
+    const subKey = document.getElementById('sub-level-select').value || Object.keys(educationalData[levelKey].subLevels)[0];
+    const subjects = educationalData[levelKey].subLevels[subKey] || educationalData[levelKey].subLevels[Object.keys(educationalData[levelKey].subLevels)[0]];
+    
+    const container = document.getElementById('subjects-container');
+    let html = '';
+    
+    subjects.forEach((sub, i) => {
+        html += `
+            <div class="input-group">
+                <label>${sub.name} (المعامل: ${sub.coef})</label>
+                <div class="input-grid">
+                    <input type="number" step="0.01" min="0" max="20" placeholder="أدخل النقطة من 20" id="sub-${i}">
+                </div>
+            </div>
+        `;
     });
-    const data=await res.json();
-    if(data.error){say('❌ '+data.error.message);return}
-    let text=data.candidates[0].content.parts.map(x=>x.text).join('');
-    text=text.replace(/```[a-z]*/g,'').replace(/```/g,'').trim();
-    if(!text)throw new Error('empty');
-    const same=cur()===project&&project.file===file;
-    project.files[file]=text;save();
-    if(!same){say('✅ تزاد الكود فـ '+file);return}
-    old=$('code').value;$('code').value=text;
-    const isHTML=file.endsWith('.html');
-    if(isHTML){clearShot();go('sView');say('✅ صافي!')}
-    else{clearShot();say('✅ الكود واجد، برك على نسخ')}
-  }catch(e){
-    say('❌ وقع مشكل، عاود جرب');
-  }finally{
-    $('go').disabled=false;
-  }
+    container.innerHTML = html;
 }
-load();go($('key').value?'sProjects':'sSettings');
+
+function calculateAverage() {
+    const levelKey = document.getElementById('level-select').value;
+    const subKey = document.getElementById('sub-level-select').value || Object.keys(educationalData[levelKey].subLevels)[0];
+    const subjects = educationalData[levelKey].subLevels[subKey] || educationalData[levelKey].subLevels[Object.keys(educationalData[levelKey].subLevels)[0]];
+    
+    let totalScore = 0;
+    let totalCoeff = 0;
+    let isValid = true;
+
+    subjects.forEach((sub, i) => {
+        const val = parseFloat(document.getElementById(`sub-${i}`).value);
+        if (isNaN(val)) {
+            isValid = false;
+            return;
+        }
+        totalScore += val * sub.coef;
+        totalCoeff += sub.coef;
+    });
+
+    if (!isValid || totalCoeff === 0) {
+        alert('المرجو إدخال جميع النقط بشكل صحيح!');
+        return;
+    }
+
+    const finalAvg = totalScore / totalCoeff;
+    const resCard = document.getElementById('result-card');
+    const avgEl = document.getElementById('final-avg');
+    const statusEl = document.getElementById('final-status');
+    
+    resCard.style.display = 'block';
+    avgEl.innerText = finalAvg.toFixed(2);
+
+    if (levelKey === 'univ') {
+        if (finalAvg >= 10) {
+            statusEl.style.color = 'var(--success)';
+            statusEl.innerText = 'فصل محصل عليه (Validé) 🎉';
+        } else {
+            statusEl.style.color = 'var(--danger)';
+            statusEl.innerText = 'غير محصل عليه (Non Validé) ⚠️';
+        }
+    } else {
+        if (finalAvg >= 10) {
+            statusEl.style.color = 'var(--success)';
+            if (finalAvg >= 18) statusEl.innerText = 'ناجح (ممتاز) 🌟';
+            else if (finalAvg >= 16) statusEl.innerText = 'ناجح (حسن جداً) ✨';
+            else if (finalAvg >= 14) statusEl.innerText = 'ناجح (حسن) 👍';
+            else if (finalAvg >= 12) statusEl.innerText = 'ناجح (مستحسن) 👌';
+            else statusEl.innerText = 'ناجح (مقبول) ✅';
+        } else {
+            statusEl.style.color = 'var(--danger)';
+            statusEl.innerText = 'غير ناجح (راسب) ❌';
+        }
+    }
+}
+
+function updateCountdown() {
+    const examDateStr = document.getElementById('exam-date').value;
+    const examDate = new Date(examDateStr).getTime();
+    const now = new Date().getTime();
+    const distance = examDate - now;
+
+    if (distance < 0) {
+        document.getElementById('days').innerText = '00';
+        document.getElementById('hours').innerText = '00';
+        document.getElementById('mins').innerText = '00';
+        document.getElementById('secs').innerText = '00';
+        return;
+    }
+
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const mins = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const secs = Math.floor((distance % (1000 * 60)) / 1000);
+
+    document.getElementById('days').innerText = String(days).padStart(2, '0');
+    document.getElementById('hours').innerText = String(hours).padStart(2, '0');
+    document.getElementById('mins').innerText = String(mins).padStart(2, '0');
+    document.getElementById('secs').innerText = String(secs).padStart(2, '0');
+}
+
+setInterval(updateCountdown, 1000);
+
+let pomoTime = 25 * 60;
+let pomoInterval = null;
+let isPomoRunning = false;
+let isWorkSession = true;
+
+function togglePomo() {
+    const startBtn = document.getElementById('pomo-start-btn');
+    if (isPomoRunning) {
+        clearInterval(pomoInterval);
+        isPomoRunning = false;
+        startBtn.innerText = 'استئناف';
+    } else {
+        isPomoRunning = true;
+        startBtn.innerText = 'إيقاف مؤقت';
+        pomoInterval = setInterval(() => {
+            if (pomoTime > 0) {
+                pomoTime--;
+                updatePomoDisplay();
+            } else {
+                clearInterval(pomoInterval);
+                isPomoRunning = false;
+                if (isWorkSession) {
+                    alert('انتهت جلسة التركيز! خذ راحة لمدة 5 دقائق ☕');
+                    pomoTime = 5 * 60;
+                    isWorkSession = false;
+                    document.getElementById('pomo-status').innerText = 'وقت الراحة';
+                    document.getElementById('pomo-start-btn').innerText = 'بدء الراحة';
+                } else {
+                    alert('انتهت فترة الراحة! فلنعد للتركيز 📚');
+                    pomoTime = 25 * 60;
+                    isWorkSession = true;
+                    document.getElementById('pomo-status').innerText = 'وقت التركيز';
+                    document.getElementById('pomo-start-btn').innerText = 'بدء التركيز';
+                }
+            }
+        }, 1000);
+    }
+}
+
+function resetPomo() {
+    clearInterval(pomoInterval);
+    isPomoRunning = false;
+    isWorkSession = true;
+    pomoTime = 25 * 60;
+    document.getElementById('pomo-status').innerText = 'وقت التركيز';
+    document.getElementById('pomo-start-btn').innerText = 'بدء التركيز';
+    updatePomoDisplay();
+}
+
+function updatePomoDisplay() {
+    const mins = Math.floor(pomoTime / 60);
+    const secs = pomoTime % 60;
+    document.getElementById('pomo-time').innerText = 
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+window.onload = () => {
+    updateBranchesOrSubjects();
+    updateCountdown();
+};
 </script>
 </body>
 </html>
