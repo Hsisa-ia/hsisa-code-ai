@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>HSISA SCHOOL</title>
+<title>Hsisa Calculator</title>
 <style>
 :root {
-    --primary: #0a3a2a;
-    --primary-light: #124e3a;
-    --gold: #d4af37;
-    --gold-light: #f3e5ab;
-    --bg: #051f17;
-    --card-bg: #0d4431;
-    --text: #ffffff;
-    --text-muted: #b0c4bc;
-    --accent: #196f53;
-    --danger: #c0392b;
-    --success: #27ae60;
+    --bg-primary: #0b2317;
+    --bg-secondary: #04120b;
+    --accent: #d4af37;
+    --text-main: #f4e8c1;
+    --text-muted: #a3b1a8;
+    --btn-bg: #133824;
+    --btn-hover: #1a4d31;
+    --btn-op: #1a4d31;
+    --btn-action: #26382b;
+    --btn-action-color: #ff6b6b;
+    --border-color: rgba(212, 175, 55, 0.2);
 }
 
 * {
@@ -24,15 +24,17 @@
     margin: 0;
     padding: 0;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 html, body {
-    width: 100vw;
+    width: 100%;
     height: 100dvh;
-    background-color: var(--bg);
-    color: var(--text);
+    background-color: var(--bg-primary);
+    color: var(--text-main);
     overflow: hidden;
+    transition: background-color 0.3s ease;
 }
 
 .app-container {
@@ -40,777 +42,508 @@ html, body {
     height: 100dvh;
     display: flex;
     flex-direction: column;
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    transition: background 0.3s ease;
+}
+
+.header {
+    padding: 10px 16px;
+    text-align: center;
+    background-color: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header-top {
+    display: flex;
     justify-content: space-between;
-    background: linear-gradient(135deg, var(--bg) 0%, var(--primary) 100%);
-}
-
-header {
-    background-color: rgba(5, 31, 23, 0.95);
-    padding: 12px 16px;
-    border-bottom: 2px solid var(--gold);
-    display: flex;
     align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    z-index: 10;
-}
-
-h1 {
-    font-size: 1.4rem;
-    color: var(--gold);
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-}
-
-.content-area {
-    flex: 1;
-    overflow-y: auto;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    -webkit-overflow-scrolling: touch;
-}
-
-.section {
-    display: none;
-    flex-direction: column;
-    gap: 14px;
-    animation: fadeIn 0.3s ease;
-    padding-bottom: 20px;
-}
-
-.section.active {
-    display: flex;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.card {
-    background-color: var(--card-bg);
-    border: 1px solid rgba(212, 175, 55, 0.3);
-    border-radius: 14px;
-    padding: 16px;
-    box-shadow: 0 6px 16px rgba(0,0,0,0.25);
-}
-
-.card-title {
-    font-size: 1.05rem;
-    color: var(--gold);
-    margin-bottom: 12px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-label {
-    display: block;
-    font-size: 0.85rem;
-    color: var(--text-muted);
     margin-bottom: 6px;
 }
 
-select, input {
-    width: 100%;
-    padding: 12px;
-    background-color: var(--primary);
-    border: 1.5px solid rgba(212, 175, 55, 0.4);
-    border-radius: 10px;
-    color: var(--text);
-    font-size: 1rem;
-    outline: none;
-    transition: all 0.3s;
+.header h1 {
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: 1px;
 }
 
-select:focus, input:focus {
-    border-color: var(--gold);
-    box-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
+.theme-toggle-btn {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    border-radius: 6px;
+    cursor: pointer;
 }
 
-.input-grid {
+.modes {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+}
+
+.mode-btn {
+    flex: 1;
+    padding: 6px 4px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.mode-btn.active {
+    background: var(--accent);
+    color: var(--bg-primary);
+    box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+}
+
+.theme-palette {
+    display: none;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    padding: 8px 16px;
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid var(--border-color);
+    justify-items: center;
+}
+
+.theme-palette.active {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
 }
 
-.input-group {
-    margin-bottom: 10px;
+.color-circle {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    transition: transform 0.1s;
+}
+
+.color-circle:active {
+    transform: scale(0.9);
+}
+
+.display-container {
+    flex: 1;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    background: rgba(0, 0, 0, 0.15);
+    margin: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.expression {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    word-break: break-all;
+    text-align: left;
+    direction: ltr;
+    max-height: 3rem;
+    overflow-y: auto;
+    width: 100%;
+}
+
+.result {
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: var(--accent);
+    word-break: break-all;
+    text-align: left;
+    direction: ltr;
+    max-height: 3.5rem;
+    overflow-y: auto;
+    width: 100%;
+}
+
+.keypad-container {
+    height: 58%;
+    padding: 0 12px 14px 12px;
+    display: flex;
+}
+
+.keypad {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
 }
 
 .btn {
-    width: 100%;
-    padding: 14px;
-    background: linear-gradient(135deg, var(--gold) 0%, #b89728 100%);
-    color: var(--bg);
-    border: none;
+    background-color: var(--btn-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-size: 1.15rem;
+    font-weight: 600;
     border-radius: 10px;
-    font-size: 1.05rem;
-    font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
-    transition: transform 0.1s, opacity 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.1s, transform 0.1s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 
 .btn:active {
-    transform: scale(0.98);
+    transform: scale(0.95);
+    background-color: var(--btn-hover);
 }
 
-.btn-secondary {
-    background: transparent;
-    border: 1.5px solid var(--gold);
-    color: var(--gold);
+.btn.operator {
+    background-color: var(--btn-op);
+    color: var(--accent);
+    font-size: 1.3rem;
 }
 
-.result-box {
-    margin-top: 12px;
-    padding: 14px;
-    background-color: rgba(0,0,0,0.25);
-    border-radius: 10px;
-    text-align: center;
-    border-right: 4px solid var(--gold);
+.btn.action {
+    background-color: var(--btn-action);
+    color: var(--btn-action-color);
 }
 
-.result-val {
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: var(--gold);
-    margin: 6px 0;
-}
-
-.countdown-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    text-align: center;
-    margin: 14px 0;
-}
-
-.time-box {
-    background-color: var(--primary);
-    padding: 10px 4px;
-    border-radius: 8px;
-    border: 1px solid rgba(212, 175, 55, 0.2);
-}
-
-.time-num {
+.btn.equals {
+    background-color: var(--accent);
+    color: var(--bg-primary);
     font-size: 1.4rem;
-    font-weight: 800;
-    color: var(--gold);
 }
 
-.time-label {
-    font-size: 0.7rem;
-    color: var(--text-muted);
-}
-
-.timer-display {
-    font-size: 3rem;
-    font-weight: 800;
-    color: var(--gold);
-    text-align: center;
-    margin: 16px 0;
-    text-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
-}
-
-.timer-btns {
-    display: flex;
+.converter-panel {
+    display: none;
+    flex-direction: column;
+    height: 58%;
+    padding: 0 16px 14px 16px;
     gap: 10px;
+    justify-content: center;
 }
 
-nav {
-    background-color: rgba(5, 31, 23, 0.98);
+.converter-panel.active {
     display: flex;
-    justify-content: space-around;
-    padding: 8px 6px;
-    border-top: 1.5px solid rgba(212, 175, 55, 0.3);
-    box-shadow: 0 -4px 12px rgba(0,0,0,0.3);
-    z-index: 10;
 }
 
-.nav-item {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    font-size: 0.75rem;
+.converter-group {
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: 4px;
-    cursor: pointer;
+}
+
+.converter-group label {
+    font-size: 0.85rem;
+    color: var(--accent);
+}
+
+.converter-row {
+    display: flex;
+    gap: 8px;
+}
+
+.converter-input, .converter-select {
     flex: 1;
-    padding: 6px 0;
+    padding: 10px;
+    background-color: var(--btn-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
     border-radius: 8px;
-    transition: all 0.2s;
+    font-size: 1rem;
+    outline: none;
 }
 
-.nav-item svg {
-    width: 22px;
-    height: 22px;
-    fill: currentColor;
-}
-
-.nav-item.active {
-    color: var(--gold);
-    background-color: rgba(212, 175, 55, 0.1);
+.converter-select {
+    max-width: 130px;
 }
 </style>
 </head>
 <body>
 
 <div class="app-container">
-    <header>
-        <h1>HSISA SCHOOL</h1>
-    </header>
-
-    <div class="content-area">
-        <!-- قسم حساب المعدل العام -->
-        <div id="section-calc" class="section active">
-            <div class="card">
-                <div class="card-title">اختر المستوى الدراسي</div>
-                <div class="input-group">
-                    <select id="level-select" onchange="updateBranchesOrSubjects()">
-                        <optgroup label="التعليم الابتدائي">
-                            <option value="primary">التعليم الابتدائي (السواتر كلها)</option>
-                        </optgroup>
-                        <optgroup label="التعليم الإعدادي">
-                            <option value="col_1">الأولى إعدادي</option>
-                            <option value="col_2">الثانية إعدادي</option>
-                            <option value="col_3">الثالثة إعدادي (الجهوي)</option>
-                        </optgroup>
-                        <optgroup label="التعليم الثانوي التأهيلي">
-                            <option value="tc">الجذع المشترك</option>
-                            <option value="bac1">الأولى باكالوريا</option>
-                            <option value="bac2">الثانية باكالوريا</option>
-                        </optgroup>
-                        <optgroup label="التعليم العالي (الجامعة)">
-                            <option value="univ">الجامعة (S1 - S6)</option>
-                        </optgroup>
-                    </select>
-                </div>
-                <div class="input-group" id="branch-group" style="display:none; margin-top: 10px;">
-                    <label id="branch-label">اختر الشعبة / الفصل:</label>
-                    <select id="sub-level-select" onchange="updateSubjects()">
-                        <!-- يتم تعبئتها ديناميكياً -->
-                    </select>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-title">إدخال النقط (من 20)</div>
-                <div id="subjects-container">
-                    <!-- يتم تعبئتها ديناميكياً -->
-                </div>
-                <button class="btn" onclick="calculateAverage()">احسب المعدل العام</button>
-            </div>
-
-            <div class="card" id="result-card" style="display:none;">
-                <div class="card-title">النتيجة النهائية</div>
-                <div class="result-box">
-                    <div>المعدل المحسوب</div>
-                    <div class="result-val" id="final-avg">0.00</div>
-                    <div id="final-status" style="font-weight: 700; margin-top: 6px;"></div>
-                </div>
-            </div>
+    <div class="header">
+        <div class="header-top">
+            <h1>Hsisa Calculator</h1>
+            <button class="theme-toggle-btn" onclick="toggleThemePalette()">الألوان</button>
         </div>
-
-        <!-- قسم العداد التنازلي -->
-        <div id="section-timer" class="section">
-            <div class="card">
-                <div class="card-title">العد التنازلي للامتحانات</div>
-                <div class="input-group">
-                    <label>تاريخ الامتحان:</label>
-                    <input type="date" id="exam-date" value="2025-06-10" onchange="updateCountdown()">
-                </div>
-                
-                <div class="countdown-grid">
-                    <div class="time-box">
-                        <div class="time-num" id="days">00</div>
-                        <div class="time-label">أيام</div>
-                    </div>
-                    <div class="time-box">
-                        <div class="time-num" id="hours">00</div>
-                        <div class="time-label">ساعات</div>
-                    </div>
-                    <div class="time-box">
-                        <div class="time-num" id="mins">00</div>
-                        <div class="time-label">دقائق</div>
-                    </div>
-                    <div class="time-box">
-                        <div class="time-num" id="secs">00</div>
-                        <div class="time-label">ثواني</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- قسم بومودورو -->
-        <div id="section-pomo" class="section">
-            <div class="card" style="text-align: center;">
-                <div class="card-title" style="justify-content: center;">مؤقت بومودورو للمراجعة</div>
-                <div id="pomo-status" style="color: var(--gold); font-weight: 700; font-size: 1.1rem;">وقت التركيز</div>
-                <div class="timer-display" id="pomo-time">25:00</div>
-                <div class="timer-btns">
-                    <button class="btn" id="pomo-start-btn" onclick="togglePomo()">بدء التركيز</button>
-                    <button class="btn btn-secondary" onclick="resetPomo()">إعادة ضبط</button>
-                </div>
-            </div>
+        <div class="modes">
+            <button class="mode-btn active" onclick="switchMode('normal')">عادي</button>
+            <button class="mode-btn" onclick="switchMode('scientific')">علمي</button>
+            <button class="mode-btn" onclick="switchMode('converter')">وحدات</button>
         </div>
     </div>
 
-    <nav>
-        <button class="nav-item active" onclick="switchTab('calc', this)">
-            <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
-            المعدل
-        </button>
-        <button class="nav-item" onclick="switchTab('timer', this)">
-            <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
-            العداد
-        </button>
-        <button class="nav-item" onclick="switchTab('pomo', this)">
-            <svg viewBox="0 0 24 24"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42C16.07 4.74 14.12 4 12 4c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-2.12-.74-4.07-1.97-5.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
-            بومودورو
-        </button>
-    </nav>
+    <div id="theme-palette" class="theme-palette">
+        <div class="color-circle" style="background: #0b2317;" onclick="setTheme('#0b2317', '#04120b', '#133824', '#1a4d31', '#d4af37', '#f4e8c1', '#a3b1a8', 'rgba(212, 175, 55, 0.2)')" title="أخضر"></div>
+        <div class="color-circle" style="background: #2b0b0b;" onclick="setTheme('#2b0b0b', '#120404', '#381313', '#4d1a1a', '#ffb3b3', '#f4e8c1', '#b1a3a3', 'rgba(255, 179, 179, 0.2)')" title="أحمر"></div>
+        <div class="color-circle" style="background: #111111;" onclick="setTheme('#111111', '#050505', '#222222', '#333333', '#e0e0e0', '#ffffff', '#aaaaaa', 'rgba(255, 255, 255, 0.2)')" title="أسود"></div>
+        <div class="color-circle" style="background: #1b0b2b;" onclick="setTheme('#1b0b2b', '#0b0412', '#2c1338', '#3e1a4d', '#dfb3ff', '#f4e8c1', '#b0a3b1', 'rgba(223, 179, 255, 0.2)')" title="بنفسجي"></div>
+        <div class="color-circle" style="background: #0b1c2b;" onclick="setTheme('#0b1c2b', '#040b12', '#132838', '#1a384d', '#b3dfff', '#f4e8c1', '#a3b0b1', 'rgba(179, 223, 255, 0.2)')" title="أزرق"></div>
+        <div class="color-circle" style="background: #2b0b1f;" onclick="setTheme('#2b0b1f', '#12040e', '#38132c', '#4d1a3e', '#ffb3e6', '#f4e8c1', '#b1a3ae', 'rgba(255, 179, 230, 0.2)')" title="وردي"></div>
+        <div class="color-circle" style="background: #2b1a0b;" onclick="setTheme('#2b1a0b', '#120b04', '#382613', '#4d351a', '#ffcc80', '#f4e8c1', '#b1aaa3', 'rgba(255, 204, 128, 0.2)')" title="برتقالي"></div>
+        <div class="color-circle" style="background: #e0e0e0;" onclick="setTheme('#e0e0e0', '#cccccc', '#ffffff', '#d5d5d5', '#333333', '#222222', '#666666', 'rgba(0, 0, 0, 0.2)')" title="أبيض"></div>
+    </div>
+
+    <div class="display-container">
+        <div id="expression" class="expression"></div>
+        <div id="result" class="result">0</div>
+    </div>
+
+    <div id="normal-keypad-container" class="keypad-container">
+        <div id="keypad" class="keypad"></div>
+    </div>
+
+    <div id="converter-panel" class="converter-panel">
+        <div class="converter-group">
+            <label>نوع التحويل</label>
+            <select id="conv-type" class="converter-input" onchange="updateConverterUnits()">
+                <option value="length">الطول</option>
+                <option value="weight">الوزن</option>
+                <option value="temp">الحرارة</option>
+                <option value="currency">العملات</option>
+            </select>
+        </div>
+        <div class="converter-group">
+            <label>من</label>
+            <div class="converter-row">
+                <input type="number" id="conv-val1" class="converter-input" placeholder="0" oninput="convert()">
+                <select id="conv-unit1" class="converter-select" onchange="convert()"></select>
+            </div>
+        </div>
+        <div class="converter-group">
+            <label>إلى</label>
+            <div class="converter-row">
+                <input type="number" id="conv-val2" class="converter-input" placeholder="0" readonly>
+                <select id="conv-unit2" class="converter-select" onchange="convert()"></select>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
-function switchTab(tabId, el) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    document.getElementById('section-' + tabId).classList.add('active');
-    el.classList.add('active');
+let currentMode = 'normal';
+let expression = '';
+let result = '0';
+let resetNext = false;
+
+const normalLayout = [
+    ['C', '⌫', '%', '÷'],
+    ['7', '8', '9', '×'],
+    ['4', '5', '6', '-'],
+    ['1', '2', '3', '+'],
+    ['0', '00', '.', '=']
+];
+
+const scientificLayout = [
+    ['C', '⌫', '(', ')'],
+    ['sin', 'cos', 'tan', '÷'],
+    ['√', '^', 'log', 'ln'],
+    ['7', '8', '9', '×'],
+    ['4', '5', '6', '-'],
+    ['1', '2', '3', '+'],
+    ['0', '.', 'π', 'e'],
+    ['%', '00', '⌫', '=']
+];
+
+function toggleThemePalette() {
+    const palette = document.getElementById('theme-palette');
+    palette.classList.toggle('active');
 }
 
-// قاعدة البيانات الشاملة لجميع المستويات في المغرب
-const educationalData = {
-    primary: {
-        name: "التعليم الابتدائي",
-        subLevels: {
-            all: [
-                {name: "اللغة العربية", coef: 5},
-                {name: "الرياضيات", coef: 4},
-                {name: "النشاط العلمي", coef: 2},
-                {name: "التربية الإسلامية", coef: 2},
-                {name: "اللغة الفرنسية", coef: 3},
-                {name: "الاجتماعيات / التربية الفنية", coef: 1}
-            ]
-        }
-    },
-    col_1: {
-        name: "الأولى إعدادي",
-        subLevels: {
-            general: [
-                {name: "اللغة العربية", coef: 4},
-                {name: "الرياضيات", coef: 4},
-                {name: "الفيزياء والكيمياء", coef: 2},
-                {name: "علوم الحياة والأرض", coef: 2},
-                {name: "اللغة الفرنسية", coef: 4},
-                {name: "الاجتماعيات", coef: 3},
-                {name: "التربية الإسلامية", coef: 2},
-                {name: "اللغة الأنجليزية", coef: 2},
-                {name: "التكنولوجيا / إعلاميات", coef: 1}
-            ]
-        }
-    },
-    col_2: {
-        name: "الثانية إعدادي",
-        subLevels: {
-            general: [
-                {name: "اللغة العربية", coef: 4},
-                {name: "الرياضيات", coef: 4},
-                {name: "الفيزياء والكيمياء", coef: 2},
-                {name: "علوم الحياة والأرض", coef: 2},
-                {name: "اللغة الفرنسية", coef: 4},
-                {name: "الاجتماعيات", coef: 3},
-                {name: "التربية الإسلامية", coef: 2},
-                {name: "اللغة الأنجليزية", coef: 2},
-                {name: "التكنولوجيا", coef: 1}
-            ]
-        }
-    },
-    col_3: {
-        name: "الثالثة إعدادي",
-        subLevels: {
-            general: [
-                {name: "الرياضيات (مراقبة + وطني/محلي)", coef: 5},
-                {name: "اللغة العربية (مراقبة + جهوي)", coef: 4},
-                {name: "الفرنسية (مراقبة + محلي)", coef: 4},
-                {name: "الفيزياء والكيمياء", coef: 3},
-                {name: "علوم الحياة والأرض", coef: 3},
-                {name: "الاجتماعيات (جهوي)", coef: 3},
-                {name: "التربية الإسلامية (جهوي)", coef: 2},
-                {name: "اللغة الإنجليزية", coef: 2},
-                {name: "التربية البدنية", coef: 1}
-            ]
-        }
-    },
-    tc: {
-        name: "الجذع المشترك",
-        subLevels: {
-            science: [
-                {name: "الرياضيات", coef: 4},
-                {name: "الفيزياء والكيمياء", coef: 4},
-                {name: "علوم الحياة والأرض", coef: 3},
-                {name: "اللغة العربية", coef: 2},
-                {name: "اللغة الفرنسية", coef: 3},
-                {name: "اللغة الأنجليزية", coef: 2},
-                {name: "الفلسفة / التربية الإسلامية", coef: 2},
-                {name: "التاريخ والجغرافيا", coef: 2}
-            ],
-            arts: [
-                {name: "اللغة العربية", coef: 5},
-                {name: "اللغة الفرنسية", coef: 4},
-                {name: "التاريخ والجغرافيا", coef: 4},
-                {name: "الفلسفة / التربية الإسلامية", coef: 3},
-                {name: "اللغة الأنجليزية", coef: 3},
-                {name: "الرياضيات", coef: 2},
-                {name: "علوم الحياة والأرض", coef: 1}
-            ],
-            tech: [
-                {name: "الرياضيات", coef: 4},
-                {name: "العلوم المهندس / التكنولوجيا", coef: 4},
-                {name: "الفيزياء والكيمياء", coef: 4},
-                {name: "اللغة الفرنسية", coef: 3},
-                {name: "اللغة العربية", coef: 2},
-                {name: "اللغة الأنجليزية", coef: 2},
-                {name: "التاريخ والجغرافيا", coef: 2}
-            ]
-        }
-    },
-    bac1: {
-        name: "الأولى باكالوريا",
-        subLevels: {
-            pc_svt: [
-                {name: "الرياضيات", coef: 4},
-                {name: "الفيزياء والكيمياء", coef: 4},
-                {name: "علوم الحياة والأرض", coef: 4},
-                {name: "اللغة الفرنسية", coef: 4},
-                {name: "اللغة العربية (جهوي)", coef: 2},
-                {name: "التربية الإسلامية (جهوي)", coef: 2},
-                {name: "التاريخ والجغرافيا (جهوي)", coef: 2},
-                {name: "اللغة الإنجليزية", coef: 2},
-                {name: "الفلسفة", coef: 2}
-            ],
-            eco: [
-                {name: "الاقتصاد والتنظيم", coef: 4},
-                {name: "المحاسبة", coef: 4},
-                {name: "الرياضيات", coef: 4},
-                {name: "اللغة الفرنسية", coef: 4},
-                {name: "اللغة العربية (جهوي)", coef: 2},
-                {name: "التاريخ والجغرافيا (جهوي)", coef: 3},
-                {name: "التربية الإسلامية (جهوي)", coef: 2},
-                {name: "اللغة الإنجليزية", coef: 3}
-            ],
-            arts: [
-                {name: "اللغة العربية وآدابها (جهوي)", coef: 4},
-                {name: "التاريخ والجغرافيا (جهوي)", coef: 4},
-                {name: "اللغة الفرنسية", coef: 4},
-                {name: "اللغة الأجنبية الثانية", coef: 3},
-                {name: "الفلسفة", coef: 2},
-                {name: "الرياضيات", coef: 2},
-                {name: "التربية الإسلامية (جهوي)", coef: 2}
-            ]
-        }
-    },
-    bac2: {
-        name: "الثانية باكالوريا",
-        subLevels: {
-            pc: [
-                {name: "الرياضيات (وطني)", coef: 7},
-                {name: "الفيزياء والكيمياء (وطني)", coef: 7},
-                {name: "علوم الحياة والأرض (وطني)", coef: 5},
-                {name: "اللغة الفرنسية", coef: 4},
-                {name: "الفلسفة (وطني)", coef: 2},
-                {name: "اللغة الإنجليزية", coef: 2},
-                {name: "التاريخ والجغرافيا", coef: 2},
-                {name: "التربية الإسلامية", coef: 2}
-            ],
-            svt: [
-                {name: "علوم الحياة والأرض (وطني)", coef: 7},
-                {name: "الرياضيات (وطني)", coef: 7},
-                {name: "الفيزياء والكيمياء (وطني)", coef: 5},
-                {name: "اللغة الفرنسية", coef: 4},
-                {name: "الفلسفة (وطني)", coef: 2},
-                {name: "اللغة الإنجليزية", coef: 2},
-                {name: "التاريخ والجغرافيا", coef: 2},
-                {name: "التربية الإسلامية", coef: 2}
-            ],
-            eco: [
-                {name: "الاقتصاد والتنظيم (وطني)", coef: 6},
-                {name: "المحاسبة والرياضيات المالية (وطني)", coef: 6},
-                {name: "الرياضيات التطبيقية (وطني)", coef: 6},
-                {name: "اللغة الفرنسية", coef: 4},
-                {name: "الفلسفة (وطني)", coef: 2},
-                {name: "اللغة الإنجليزية", coef: 3},
-                {name: "التاريخ والجغرافيا", coef: 3}
-            ],
-            arts: [
-                {name: "اللغة العربية وآدابها (وطني)", coef: 6},
-                {name: "التاريخ والجغرافيا (وطني)", coef: 4},
-                {name: "الفلسفة (وطني)", coef: 4},
-                {name: "اللغة الأجنبية الثانية (وطني)", coef: 4},
-                {name: "اللغة الفرنسية", coef: 3},
-                {name: "التربية الإسلامية", coef: 3},
-                {name: "الرياضيات", coef: 2}
-            ]
-        }
-    },
-    univ: {
-        name: "التعليم العالي (الجامعة)",
-        subLevels: {
-            s1: [
-                {name: "الموحدة 1", coef: 3},
-                {name: "الموحدة 2", coef: 3},
-                {name: "الموحدة 3", coef: 3},
-                {name: "الموحدة 4", coef: 2},
-                {name: "الموحدة 5", coef: 2},
-                {name: "الموحدة 6", coef: 2}
-            ],
-            s2: [
-                {name: "الموحدة 1", coef: 3},
-                {name: "الموحدة 2", coef: 3},
-                {name: "الموحدة 3", coef: 3},
-                {name: "الموحدة 4", coef: 2},
-                {name: "الموحدة 5", coef: 2},
-                {name: "الموحدة 6", coef: 2}
-            ],
-            s3: [
-                {name: "الموحدة 1", coef: 3},
-                {name: "الموحدة 2", coef: 3},
-                {name: "الموحدة 3", coef: 3},
-                {name: "الموحدة 4", coef: 2},
-                {name: "الموحدة 5", coef: 2}
-            ],
-            s4: [
-                {name: "الموحدة 1", coef: 3},
-                {name: "الموحدة 2", coef: 3},
-                {name: "الموحدة 3", coef: 3},
-                {name: "الموحدة 4", coef: 2},
-                {name: "الموحدة 5", coef: 2}
-            ],
-            s5: [
-                {name: "الموحدة 1", coef: 4},
-                {name: "الموحدة 2", coef: 4},
-                {name: "الموحدة 3", coef: 3},
-                {name: "الموحدة 4", coef: 3}
-            ],
-            s6: [
-                {name: "الموحدة 1", coef: 4},
-                {name: "الموحدة 2", coef: 4},
-                {name: "الموحدة 3", coef: 4},
-                {name: "مشروع نهاية التكوين / التخرج", coef: 5}
-            ]
-        }
+function setTheme(p1, p2, btnBg, btnHover, accent, textMain, textMuted, border) {
+    const root = document.documentElement;
+    root.style.setProperty('--bg-primary', p1);
+    root.style.setProperty('--bg-secondary', p2);
+    root.style.setProperty('--btn-bg', btnBg);
+    root.style.setProperty('--btn-hover', btnHover);
+    root.style.setProperty('--btn-op', btnHover);
+    root.style.setProperty('--accent', accent);
+    root.style.setProperty('--text-main', textMain);
+    root.style.setProperty('--text-muted', textMuted);
+    root.style.setProperty('--border-color', border);
+
+    localStorage.setItem('hsisa_theme', JSON.stringify({p1, p2, btnBg, btnHover, accent, textMain, textMuted, border}));
+}
+
+function loadTheme() {
+    const saved = localStorage.getItem('hsisa_theme');
+    if (saved) {
+        try {
+            const t = JSON.parse(saved);
+            setTheme(t.p1, t.p2, t.btnBg, t.btnHover, t.accent, t.textMain, t.textMuted, t.border);
+        } catch(e) {}
     }
-};
+}
 
-function updateBranchesOrSubjects() {
-    const levelKey = document.getElementById('level-select').value;
-    const levelObj = educationalData[levelKey];
-    const branchGroup = document.getElementById('branch-group');
-    const subSelect = document.getElementById('sub-level-select');
-    const branchLabel = document.getElementById('branch-label');
+function switchMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
 
-    const subKeys = Object.keys(levelObj.subLevels);
-    
-    if (subKeys.length === 1 && subKeys[0] === 'all' || subKeys[0] === 'general') {
-        branchGroup.style.display = 'none';
-        subSelect.innerHTML = `<option value="${subKeys[0]}">عام</option>`;
-        updateSubjects();
+    const keypadCont = document.getElementById('normal-keypad-container');
+    const convPanel = document.getElementById('converter-panel');
+
+    if (mode === 'converter') {
+        keypadCont.style.display = 'none';
+        convPanel.classList.add('active');
+        document.getElementById('expression').innerText = 'تحويل الوحدات';
+        document.getElementById('result').innerText = '';
+        updateConverterUnits();
     } else {
-        branchGroup.style.display = 'block';
-        if (levelKey === 'univ') {
-            branchLabel.innerText = "اختر الفصل الجامعي (Semester):";
-        } else {
-            branchLabel.innerText = "اختر الشعبة / المسلك:";
+        convPanel.classList.remove('active');
+        keypadCont.style.display = 'flex';
+        renderKeypad(mode === 'scientific' ? scientificLayout : normalLayout);
+        clearCalc();
+    }
+}
+
+function renderKeypad(layout) {
+    const keypad = document.getElementById('keypad');
+    keypad.innerHTML = '';
+    
+    let rows = layout.length;
+    let cols = layout[0].length;
+    keypad.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    keypad.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+    layout.flat().forEach(text => {
+        const btn = document.createElement('button');
+        btn.innerText = text;
+        btn.className = 'btn';
+        
+        if (['÷', '×', '-', '+', '^'].includes(text)) btn.classList.add('operator');
+        else if (text === 'C' || text === '⌫') btn.classList.add('action');
+        else if (text === '=') btn.classList.add('equals');
+        
+        btn.onclick = () => handleButton(text);
+        keypad.appendChild(btn);
+    });
+}
+
+function handleButton(val) {
+    if (resetNext && !['÷', '×', '-', '+', '%', '^'].includes(val) && val !== '=' && val !== 'C' && val !== '⌫') {
+        expression = '';
+        resetNext = false;
+    }
+
+    if (val === 'C') {
+        clearCalc();
+    } else if (val === '⌫') {
+        expression = expression.slice(0, -1);
+        if (expression === '') result = '0';
+        updateDisplay();
+    } else if (val === '=') {
+        calculate();
+    } else {
+        if (['÷', '×', '-', '+', '%', '^'].includes(val)) {
+            resetNext = false;
         }
         
-        let html = '';
-        const names = {
-            science: "علوم", arts: "آداب وعلوم إنسانية", tech: "تكنولوجي",
-            pc_svt: "علوم تجريبية (فيزياء / حياة وأرض)", eco: "علوم اقتصادية",
-            pc: "علوم فيزيائية", svt: "علوم الحياة والأرض",
-            s1: "السداسي الأول (S1)", s2: "السداسي الثاني (S2)",
-            s3: "السداسي الثالث (S3)", s4: "السداسي الرابع (S4)",
-            s5: "السداسي الخامس (S5)", s6: "السداسي السادس (S6)"
-        };
+        let insertVal = val;
+        if (val === '÷') insertVal = '/';
+        if (val === '×') insertVal = '*';
+        if (val === '√') insertVal = 'Math.sqrt(';
+        if (val === 'sin') insertVal = 'Math.sin(Math.PI/180*';
+        if (val === 'cos') insertVal = 'Math.cos(Math.PI/180*';
+        if (val === 'tan') insertVal = 'Math.tan(Math.PI/180*';
+        if (val === 'log') insertVal = 'Math.log10(';
+        if (val === 'ln') insertVal = 'Math.log(';
+        if (val === 'π') insertVal = 'Math.PI';
+        if (val === 'e') insertVal = 'Math.E';
+        if (val === '^') insertVal = '**';
+
+        expression += insertVal;
+        updateDisplay();
+    }
+}
+
+function clearCalc() {
+    expression = '';
+    result = '0';
+    resetNext = false;
+    updateDisplay();
+}
+
+function updateDisplay() {
+    document.getElementById('expression').innerText = expression.replace(/\*\*/g, '^').replace(/\//g, '÷').replace(/\*/g, '×');
+    document.getElementById('result').innerText = result;
+}
+
+function calculate() {
+    try {
+        let evalExpr = expression
+            .replace(/(\d+)%/g, '($1/100)');
         
-        subKeys.forEach(key => {
-            html += `<option value="${key}">${names[key] || key}</option>`;
-        });
-        subSelect.innerHTML = html;
-        updateSubjects();
-    }
-}
-
-function updateSubjects() {
-    const levelKey = document.getElementById('level-select').value;
-    const subKey = document.getElementById('sub-level-select').value || Object.keys(educationalData[levelKey].subLevels)[0];
-    const subjects = educationalData[levelKey].subLevels[subKey] || educationalData[levelKey].subLevels[Object.keys(educationalData[levelKey].subLevels)[0]];
-    
-    const container = document.getElementById('subjects-container');
-    let html = '';
-    
-    subjects.forEach((sub, i) => {
-        html += `
-            <div class="input-group">
-                <label>${sub.name} (المعامل: ${sub.coef})</label>
-                <div class="input-grid">
-                    <input type="number" step="0.01" min="0" max="20" placeholder="أدخل النقطة من 20" id="sub-${i}">
-                </div>
-            </div>
-        `;
-    });
-    container.innerHTML = html;
-}
-
-function calculateAverage() {
-    const levelKey = document.getElementById('level-select').value;
-    const subKey = document.getElementById('sub-level-select').value || Object.keys(educationalData[levelKey].subLevels)[0];
-    const subjects = educationalData[levelKey].subLevels[subKey] || educationalData[levelKey].subLevels[Object.keys(educationalData[levelKey].subLevels)[0]];
-    
-    let totalScore = 0;
-    let totalCoeff = 0;
-    let isValid = true;
-
-    subjects.forEach((sub, i) => {
-        const val = parseFloat(document.getElementById(`sub-${i}`).value);
-        if (isNaN(val)) {
-            isValid = false;
-            return;
-        }
-        totalScore += val * sub.coef;
-        totalCoeff += sub.coef;
-    });
-
-    if (!isValid || totalCoeff === 0) {
-        alert('المرجو إدخال جميع النقط بشكل صحيح!');
-        return;
-    }
-
-    const finalAvg = totalScore / totalCoeff;
-    const resCard = document.getElementById('result-card');
-    const avgEl = document.getElementById('final-avg');
-    const statusEl = document.getElementById('final-status');
-    
-    resCard.style.display = 'block';
-    avgEl.innerText = finalAvg.toFixed(2);
-
-    if (levelKey === 'univ') {
-        if (finalAvg >= 10) {
-            statusEl.style.color = 'var(--success)';
-            statusEl.innerText = 'فصل محصل عليه (Validé) 🎉';
+        let res = eval(evalExpr);
+        if (isNaN(res) || !isFinite(res)) {
+            result = 'خطأ';
         } else {
-            statusEl.style.color = 'var(--danger)';
-            statusEl.innerText = 'غير محصل عليه (Non Validé) ⚠️';
+            result = parseFloat(res.toFixed(8)).toString();
         }
-    } else {
-        if (finalAvg >= 10) {
-            statusEl.style.color = 'var(--success)';
-            if (finalAvg >= 18) statusEl.innerText = 'ناجح (ممتاز) 🌟';
-            else if (finalAvg >= 16) statusEl.innerText = 'ناجح (حسن جداً) ✨';
-            else if (finalAvg >= 14) statusEl.innerText = 'ناجح (حسن) 👍';
-            else if (finalAvg >= 12) statusEl.innerText = 'ناجح (مستحسن) 👌';
-            else statusEl.innerText = 'ناجح (مقبول) ✅';
-        } else {
-            statusEl.style.color = 'var(--danger)';
-            statusEl.innerText = 'غير ناجح (راسب) ❌';
-        }
+        resetNext = true;
+        updateDisplay();
+    } catch (e) {
+        result = 'خطأ';
+        updateDisplay();
     }
 }
 
-function updateCountdown() {
-    const examDateStr = document.getElementById('exam-date').value;
-    const examDate = new Date(examDateStr).getTime();
-    const now = new Date().getTime();
-    const distance = examDate - now;
-
-    if (distance < 0) {
-        document.getElementById('days').innerText = '00';
-        document.getElementById('hours').innerText = '00';
-        document.getElementById('mins').innerText = '00';
-        document.getElementById('secs').innerText = '00';
-        return;
-    }
-
-    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const mins = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-    const secs = Math.floor((distance % (1000 * 60)) / 1000);
-
-    document.getElementById('days').innerText = String(days).padStart(2, '0');
-    document.getElementById('hours').innerText = String(hours).padStart(2, '0');
-    document.getElementById('mins').innerText = String(mins).padStart(2, '0');
-    document.getElementById('secs').innerText = String(secs).padStart(2, '0');
-}
-
-setInterval(updateCountdown, 1000);
-
-let pomoTime = 25 * 60;
-let pomoInterval = null;
-let isPomoRunning = false;
-let isWorkSession = true;
-
-function togglePomo() {
-    const startBtn = document.getElementById('pomo-start-btn');
-    if (isPomoRunning) {
-        clearInterval(pomoInterval);
-        isPomoRunning = false;
-        startBtn.innerText = 'استئناف';
-    } else {
-        isPomoRunning = true;
-        startBtn.innerText = 'إيقاف مؤقت';
-        pomoInterval = setInterval(() => {
-            if (pomoTime > 0) {
-                pomoTime--;
-                updatePomoDisplay();
-            } else {
-                clearInterval(pomoInterval);
-                isPomoRunning = false;
-                if (isWorkSession) {
-                    alert('انتهت جلسة التركيز! خذ راحة لمدة 5 دقائق ☕');
-                    pomoTime = 5 * 60;
-                    isWorkSession = false;
-                    document.getElementById('pomo-status').innerText = 'وقت الراحة';
-                    document.getElementById('pomo-start-btn').innerText = 'بدء الراحة';
-                } else {
-                    alert('انتهت فترة الراحة! فلنعد للتركيز 📚');
-                    pomoTime = 25 * 60;
-                    isWorkSession = true;
-                    document.getElementById('pomo-status').innerText = 'وقت التركيز';
-                    document.getElementById('pomo-start-btn').innerText = 'بدء التركيز';
-                }
-            }
-        }, 1000);
-    }
-}
-
-function resetPomo() {
-    clearInterval(pomoInterval);
-    isPomoRunning = false;
-    isWorkSession = true;
-    pomoTime = 25 * 60;
-    document.getElementById('pomo-status').innerText = 'وقت التركيز';
-    document.getElementById('pomo-start-btn').innerText = 'بدء التركيز';
-    updatePomoDisplay();
-}
-
-function updatePomoDisplay() {
-    const mins = Math.floor(pomoTime / 60);
-    const secs = pomoTime % 60;
-    document.getElementById('pomo-time').innerText = 
-        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
-
-window.onload = () => {
-    updateBranchesOrSubjects();
-    updateCountdown();
+const units = {
+    length: { names: { m: 'متر', cm: 'سنتيمتر', km: 'كيلومتر', mi: 'ميل', in: 'إنش' }, base: 1, rates: { m: 1, cm: 0.01, km: 1000, mi: 1609.34, in: 0.0254 } },
+    weight: { names: { kg: 'كيلوغرام', g: 'غرام', mg: 'ميليغرام', lb: 'رطل' }, base: 1, rates: { kg: 1, g: 0.001, mg: 0.000001, lb: 0.453592 } },
+    temp: { names: { c: 'سيلسيوس', f: 'فهرنهايت', k: 'كلفن' } },
+    currency: { names: { mad: 'درهم مغربي', usd: 'دولار أمريكي', eur: 'يورو', gbp: 'جنيه إسترليني' }, base: 1, rates: { mad: 1, usd: 10.1, eur: 10.8, gbp: 12.6 } }
 };
+
+function updateConverterUnits() {
+    const type = document.getElementById('conv-type').value;
+    const u1 = document.getElementById('conv-unit1');
+    const u2 = document.getElementById('conv-unit2');
+    
+    u1.innerHTML = '';
+    u2.innerHTML = '';
+
+    const currentUnits = units[type].names;
+    for (let key in currentUnits) {
+        u1.add(new Option(currentUnits[key], key));
+        u2.add(new Option(currentUnits[key], key));
+    }
+    if (u2.options.length > 1) u2.selectedIndex = 1;
+    convert();
+}
+
+function convert() {
+    const type = document.getElementById('conv-type').value;
+    const val = parseFloat(document.getElementById('conv-val1').value) || 0;
+    const u1 = document.getElementById('conv-unit1').value;
+    const u2 = document.getElementById('conv-unit2').value;
+    let res = 0;
+
+    if (type === 'temp') {
+        let baseC = val;
+        if (u1 === 'f') baseC = (val - 32) * 5/9;
+        if (u1 === 'k') baseC = val - 273.15;
+
+        let finalVal = baseC;
+        if (u2 === 'f') finalVal = baseC * 9/5 + 32;
+        if (u2 === 'k') finalVal = baseC + 273.15;
+        res = finalVal;
+    } else {
+        const data = units[type];
+        let baseVal = val * data.rates[u1];
+        res = baseVal / data.rates[u2];
+    }
+
+    document.getElementById('conv-val2').value = isNaN(res) ? '' : parseFloat(res.toFixed(4));
+}
+
+loadTheme();
+renderKeypad(normalLayout);
 </script>
+
 </body>
 </html>
