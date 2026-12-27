@@ -46,7 +46,7 @@ iframe{flex:1;min-height:0;background:#fff}
 </head>
 <body>
 <header>
-  <h1>⚡ HSISA <span>CODE AI</span></h1>
+  <h1 style="display:flex;align-items:center;gap:8px"><img src="icon.png" style="width:34px;height:34px;border-radius:9px" alt="">⚡ HSISA <span>CODE AI</span></h1>
   <button id="size">🔍 الحجم</button>
 </header>
 <nav>
@@ -441,7 +441,15 @@ function clearShot(){shot=null;$('shot').value='';$('thumb').style.display='none
 $('shot').onchange=()=>{
   const f=$('shot').files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=()=>{shot={mime_type:f.type,data:r.result.split(',')[1]};$('thumb').src=r.result;$('thumb').style.display='block';say('📷 تزادت الصورة، ضغط على صايب')};
+  r.onload=()=>{
+    const parts=r.result.split(',');
+    shot={};
+    shot.mime_type=f.type;
+    shot.data=parts.pop();
+    $('thumb').src=r.result;
+    $('thumb').style.display='block';
+    say('📷 تزادت الصورة، ضغط على صايب');
+  };
   r.readAsDataURL(f);
 };
 $('fix').onclick=()=>{$('prompt').value='صلح هاد الغلط: '+lastError;go('sCode');askAI()};
