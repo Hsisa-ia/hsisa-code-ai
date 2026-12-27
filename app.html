@@ -39,7 +39,7 @@ html, body {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 12px;
+    padding: 10px;
     max-width: 500px;
     margin: 0 auto;
 }
@@ -47,11 +47,12 @@ html, body {
 header {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
+    flex-shrink: 0;
 }
 
 h1 {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     color: var(--primary-color);
     text-align: center;
     font-weight: 700;
@@ -71,12 +72,12 @@ h1 {
 
 .level-btn {
     flex: 1;
-    padding: 8px 4px;
+    padding: 6px 2px;
     background: var(--card-bg);
     border: 1px solid var(--primary-color);
     color: var(--text-color);
-    border-radius: 8px;
-    font-size: 0.8rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
     font-weight: bold;
     cursor: pointer;
     transition: 0.2s;
@@ -89,12 +90,12 @@ h1 {
 }
 
 .theme-toggle-btn {
-    padding: 8px 12px;
+    padding: 6px 10px;
     background: var(--card-bg);
     border: 1px solid var(--primary-color);
     color: var(--text-color);
-    border-radius: 8px;
-    font-size: 0.8rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
     font-weight: bold;
     cursor: pointer;
 }
@@ -102,30 +103,31 @@ h1 {
 .display-container {
     background: var(--card-bg);
     border: 1px solid rgba(212, 175, 55, 0.3);
-    border-radius: 12px;
-    padding: 12px;
+    border-radius: 10px;
+    padding: 8px 12px;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    min-height: 80px;
-    max-height: 110px;
+    min-height: 65px;
+    max-height: 90px;
     word-break: break-all;
     overflow-y: auto;
+    flex-shrink: 0;
 }
 
 .expression {
-    font-size: 0.95rem;
+    font-size: 0.85rem;
     color: rgba(255, 255, 255, 0.7);
-    min-height: 20px;
+    min-height: 18px;
     text-align: left;
     direction: ltr;
 }
 
 .result {
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     font-weight: bold;
     color: var(--primary-color);
-    min-height: 35px;
+    min-height: 28px;
     text-align: left;
     direction: ltr;
 }
@@ -135,30 +137,34 @@ h1 {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    margin-top: 8px;
+    margin-top: 6px;
+    min-height: 0;
 }
 
 .keypad {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
+    gap: 5px;
     width: 100%;
+    height: 100%;
+    max-height: 420px;
 }
 
 button.key {
     background: var(--btn-bg);
     border: 1px solid rgba(255, 255, 255, 0.05);
     color: var(--text-color);
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     font-weight: 600;
-    border-radius: 10px;
-    padding: 14px 0;
+    border-radius: 8px;
+    padding: 0;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: background 0.1s;
     touch-action: manipulation;
+    height: 100%;
 }
 
 button.key:active {
@@ -178,11 +184,13 @@ button.key.action {
 .converter-panel {
     display: none;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     background: var(--card-bg);
-    padding: 15px;
-    border-radius: 12px;
+    padding: 12px;
+    border-radius: 10px;
     border: 1px solid var(--primary-color);
+    overflow-y: auto;
+    max-height: 100%;
 }
 
 .converter-panel.active {
@@ -192,22 +200,22 @@ button.key.action {
 .converter-group {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
 }
 
 .converter-group label {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     color: var(--primary-color);
 }
 
 .converter-group select, .converter-group input {
     width: 100%;
-    padding: 10px;
-    border-radius: 8px;
+    padding: 8px;
+    border-radius: 6px;
     background: var(--btn-bg);
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: var(--text-color);
-    font-size: 1rem;
+    font-size: 0.95rem;
     outline: none;
 }
 
@@ -231,25 +239,25 @@ button.key.action {
 .colors-content {
     background: #111;
     border: 2px solid var(--primary-color);
-    padding: 20px;
-    border-radius: 15px;
+    padding: 15px;
+    border-radius: 12px;
     width: 90%;
-    max-width: 320px;
+    max-width: 300px;
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 12px;
     text-align: center;
 }
 
 .colors-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
+    gap: 10px;
 }
 
 .color-option {
-    width: 50px;
-    height: 50px;
+    width: 45px;
+    height: 45px;
     border-radius: 50%;
     border: 2px solid #fff;
     cursor: pointer;
@@ -262,11 +270,11 @@ button.key.action {
 }
 
 .close-modal {
-    padding: 8px;
+    padding: 6px;
     background: var(--primary-color);
     color: #000;
     border: none;
-    border-radius: 8px;
+    border-radius: 6px;
     font-weight: bold;
     cursor: pointer;
 }
@@ -321,7 +329,7 @@ button.key.action {
             </div>
             <div class="converter-group">
                 <label>النتيجة:</label>
-                <div id="convResult" style="font-size: 1.3rem; color: var(--primary-color); font-weight: bold; padding: 5px 0;">0</div>
+                <div id="convResult" style="font-size: 1.2rem; color: var(--primary-color); font-weight: bold; padding: 3px 0;">0</div>
             </div>
         </div>
     </div>
@@ -356,7 +364,7 @@ const keypads = {
         ['7', '8', '9', '*'],
         ['4', '5', '6', '-'],
         ['1', '2', '3', '+'],
-        ['0', '.', '=', ''] 
+        ['0', '.', '=', '.'] 
     ],
     2: [
         ['C', '⌫', '(', ')'],
@@ -366,7 +374,7 @@ const keypads = {
         ['4', '5', '6', '*'],
         ['1', '2', '3', '-'],
         ['0', '.', 'e', '+'],
-        ['=', '', '', ''] 
+        ['=', '=', '=', '='] 
     ]
 };
 
@@ -395,13 +403,14 @@ function renderKeypad(lvl) {
     keypadEl.innerHTML = '';
     const keys = keypads[lvl];
     
+    if (lvl === 1) {
+        keypadEl.style.gridTemplateRows = 'repeat(5, 1fr)';
+    } else if (lvl === 2) {
+        keypadEl.style.gridTemplateRows = 'repeat(8, 1fr)';
+    }
+    
     keys.forEach(row => {
         row.forEach(key => {
-            if (key === '') {
-                const emptyDiv = document.createElement('div');
-                keypadEl.appendChild(emptyDiv);
-                return;
-            }
             const btn = document.createElement('button');
             btn.className = 'key';
             btn.textContent = key;
@@ -542,4 +551,4 @@ window.onload = () => {
 
 </body>
 </html>
-<!-- 1798334227157 -->
+<!-- 1798334396242 -->
